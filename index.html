@@ -35,6 +35,7 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #d6e0e9;border-ra
 button{font:inherit;cursor:pointer}.primary,.secondary,.danger,.ghost{border:0;border-radius:9px;padding:11px 15px;font-weight:bold}.primary{background:var(--blue);color:white}.secondary{background:#e8eef5;color:#33465c}.ghost{background:#f1f5f9;color:#233044;border:1px solid #dce5ef}.danger{background:#fff0ef;color:var(--red)}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}.actions button{font-size:12px;padding:8px 11px}.table-wrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{background:#f6f8fb;color:#566579}
+td .secondary,td .danger{padding:5px 9px;font-size:11.5px}
 .empty{text-align:center;color:var(--muted);padding:22px}.note{font-size:12px;color:var(--muted);line-height:1.8}.good{color:var(--green);font-weight:bold}.bad{color:var(--red);font-weight:bold}.warn-txt{color:var(--amber);font-weight:bold}
 .dmy-group{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:6px;direction:ltr}
 .dmy-group input{text-align:center;padding:10px 6px;font-size:13px}
@@ -61,7 +62,6 @@ table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{p
 .alert-item.warn-box{border-color:#fcd34d;background:#fffbeb;color:#78350f}
 .alert-item.bad-box{border-color:#fca5a5;background:#fef2f2;color:#7f1d1d}
 .alert-item.ok-box{border-color:#86efac;background:#f0fdf4;color:#14532d}
-.claim-box{background:#fff;border:1px solid #cbd5e1;border-radius:11px;padding:12px;margin-top:10px;line-height:1.85;font-size:12.5px;white-space:pre-line}
 .party-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .party-switch button{padding:10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#233044;font-weight:bold}
 .party-switch button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -79,6 +79,7 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   .print-doc-meta{text-align:left;font-size:12px;color:#334155;line-height:1.7}
   .print-doc-title{background:#f1f5f9;border-right:4px solid #102b46;padding:8px 12px;font-weight:bold;font-size:14px;color:#102b46;margin-bottom:12px}
   .print-sheet .body-text{border:0;padding:0;background:#fff;margin-bottom:22px}
+  .print-sheet button{display:none}
   .print-sheet table{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:14px;min-width:0}
   .print-sheet th,.print-sheet td{border:1px solid #cbd5e1;padding:5px 7px;text-align:right;white-space:normal}
   .print-sheet th{background:#f1f5f9;font-weight:bold;color:#102b46}
@@ -89,16 +90,8 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   .print-sheet .follow-stat{border:1px solid #e2e8f0;border-radius:6px;padding:6px 8px;background:#fff}
   .print-sheet .follow-stat span{font-size:9px;color:#718096;display:block;margin-bottom:2px}
   .print-sheet .follow-stat strong{font-size:11px;color:#102b46}
-  .print-sheet .badge{padding:1px 5px;font-size:9px;border-radius:999px;background:#eef4fa;color:#102b46}
-  .print-sheet .badge-good{background:#dcfce7;color:#14532d}
-  .print-sheet .badge-warn{background:#fef3c7;color:#78350f}
-  .print-sheet .badge-bad{background:#fee2e2;color:#7f1d1d}
-  .print-sheet .good{color:#13845b}.print-sheet .bad{color:#c0392b}.print-sheet .warn-txt{color:#b45309}
-  .print-sheet .alert-item{border:1px solid #e2e8f0;border-radius:4px;padding:5px 8px;font-size:11px;margin-bottom:5px}
-  .print-sheet .alert-item.warn-box{border-color:#fcd34d;background:#fffbeb}
-  .print-sheet .alert-item.bad-box{border-color:#fca5a5;background:#fef2f2}
-  .print-sheet .alert-item.ok-box{border-color:#86efac;background:#f0fdf4}
-  .print-sheet .claim-box{display:none}
+  .print-sheet .badge{padding:1px 5px;font-size:9px;border-radius:999px}
+  .print-sheet .alert-item{border-radius:4px;padding:5px 8px;font-size:11px;margin-bottom:5px}
   .print-sheet .note{font-size:10px;color:#475569;margin-bottom:6px}
   .print-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;page-break-inside:avoid}
   .sig-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;background:#fcfdff}
@@ -147,8 +140,8 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   <button type="button" data-page="purchases" data-group="ops">المشتريات</button>
   <button type="button" data-page="sales" data-group="ops">المبيعات</button>
   <button type="button" data-page="collections" data-group="ops">التحصيلات</button>
-  <button type="button" data-page="parties" data-group="mgmt">الأطراف (المساهمون والمستفيدون)</button>
   <button type="button" data-page="accounts" data-group="mgmt">المحاسبة والتقارير</button>
+  <button type="button" data-page="parties" data-group="mgmt">الأطراف (المساهمون والمستفيدون)</button>
   <button type="button" data-page="backup" data-group="mgmt">الإعدادات والنسخ</button>
 </nav>
 
@@ -246,6 +239,41 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   <div class="panel"><h3>سجل التحصيلات</h3><div class="table-wrap" id="collectionTable"></div></div>
 </section>
 
+<section id="accounts" class="page">
+  <h2>المحاسبة والتقارير</h2>
+  <div class="panel">
+    <h3>فلتر التقارير</h3>
+    <div class="filter-bar">
+      <div class="field"><label>من تاريخ (افتراضي: أول معاملة)</label><div class="dmy-group" data-dmy="fltFrom"></div></div>
+      <div class="field"><label>إلى تاريخ (افتراضي: اليوم)</label><div class="dmy-group" data-dmy="fltTo"></div></div>
+      <div class="field"><label>نوع التقرير</label><select id="fltScope">
+        <option value="statement">📄 كشف حساب طرف</option>
+        <option value="followup">⚠️ المتابعة والديون</option>
+        <option value="profit">📊 المكسب والأرباح</option>
+        <option value="ledger">📒 المعاملات والسندات</option>
+      </select></div>
+      <div class="field" id="ledgerTypeField" style="display:none"><label>نوع الحركة</label><select id="fltLedgerType">
+        <option value="all">كل الحركات</option>
+        <option value="batch">دفعات الشراء</option>
+        <option value="sale">طلبات المبيعات</option>
+        <option value="collection">التحصيلات</option>
+        <option value="voucher">السندات التلقائية</option>
+      </select></div>
+      <div class="field"><label>جهة الطرف</label><select id="fltPartyRole">
+        <option value="all">كل الأطراف</option>
+        <option value="client">مستفيد</option>
+        <option value="partner">مساهم</option>
+      </select></div>
+      <div class="field"><label>اختيار الطرف</label><select id="fltPartyId"><option value="">الكل</option></select></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="ghost" id="shareUnifiedBtn">مشاركة (واتساب / نسخ)</button>
+      <button type="button" class="primary" id="printUnifiedBtn">طباعة / حفظ PDF</button>
+    </div>
+  </div>
+  <div class="panel" id="unifiedResultPanel"></div>
+</section>
+
 <section id="parties" class="page">
   <h2>الأطراف (المساهمون والمستفيدون)</h2>
   <div class="party-switch">
@@ -290,41 +318,6 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
       <div class="table-wrap" id="clientTable"></div>
     </div>
   </div>
-</section>
-
-<section id="accounts" class="page">
-  <h2>المحاسبة والتقارير</h2>
-  <div class="panel">
-    <h3>فلتر التقارير</h3>
-    <div class="filter-bar">
-      <div class="field"><label>من تاريخ (افتراضي: أول معاملة)</label><div class="dmy-group" data-dmy="fltFrom"></div></div>
-      <div class="field"><label>إلى تاريخ (افتراضي: اليوم)</label><div class="dmy-group" data-dmy="fltTo"></div></div>
-      <div class="field"><label>نوع التقرير</label><select id="fltScope">
-        <option value="statement">📄 كشف حساب طرف</option>
-        <option value="followup">⚠️ المتابعة والديون</option>
-        <option value="profit">📊 المكسب والأرباح</option>
-        <option value="ledger">📒 المعاملات والسندات</option>
-      </select></div>
-      <div class="field" id="ledgerTypeField" style="display:none"><label>نوع الحركة</label><select id="fltLedgerType">
-        <option value="all">كل الحركات</option>
-        <option value="batch">دفعات الشراء</option>
-        <option value="sale">طلبات المبيعات</option>
-        <option value="collection">التحصيلات</option>
-        <option value="voucher">السندات التلقائية</option>
-      </select></div>
-      <div class="field"><label>جهة الطرف</label><select id="fltPartyRole">
-        <option value="all">كل الأطراف</option>
-        <option value="client">مستفيد</option>
-        <option value="partner">مساهم</option>
-      </select></div>
-      <div class="field"><label>اختيار الطرف</label><select id="fltPartyId"><option value="">الكل</option></select></div>
-    </div>
-    <div class="actions">
-      <button type="button" class="ghost" id="shareUnifiedBtn">مشاركة (واتساب / نسخ)</button>
-      <button type="button" class="primary" id="printUnifiedBtn">طباعة / حفظ PDF</button>
-    </div>
-  </div>
-  <div class="panel" id="unifiedResultPanel"></div>
 </section>
 
 <section id="backup" class="page">
@@ -373,20 +366,18 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
 <footer>نظام إدارة التحويلات — مزامنة سحابية مباشرة (Supabase)</footer>
 
 <script>
-try {
 const SUPABASE_URL="https://xsuebpdwfshdizdvjpou.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_MMKgwWYORdZ9daSbWmkjOQ_nhEolAZo";
 const CLOUD_TABLE="app_state";
 const CLOUD_ROW_ID="main";
 const EPS=0.0005;
-
-const KEY="transfer_shop_v3",
-  uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),
-  num=v=>Number(v)||0,
-  money=v=>num(v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3}),
-  egp=v=>num(v).toLocaleString("en-US",{maximumFractionDigits:2}),
-  esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),
-  el=id=>document.getElementById(id);
+const KEY="transfer_shop_v3";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>Number(v)||0;
+const money=v=>num(v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3});
+const egp=v=>num(v).toLocaleString("en-US",{maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const el=id=>document.getElementById(id);
 
 function buildDMYInputs(){
   document.querySelectorAll(".dmy-group").forEach(g=>{
@@ -400,16 +391,8 @@ function ymdFromDate(dt){return`${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${p
 function todayStr(){return ymdFromDate(new Date())}
 function isValidYMD(y,m,d){y=Number(y);m=Number(m);d=Number(d);if(!Number.isInteger(y)||!Number.isInteger(m)||!Number.isInteger(d)||y<1900||y>2100||m<1||m>12||d<1||d>31)return false;let dt=new Date(y,m-1,d);return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d}
 function parseYMD(isoStr){let p=String(isoStr||"").split("-");if(p.length!==3)return null;let y=Number(p[0]),m=Number(p[1]),d=Number(p[2]);return isValidYMD(y,m,d)?new Date(y,m-1,d):null}
-function addOneMonthYMD(isoStr){
-  let dt=parseYMD(isoStr)||new Date(),y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate();
-  let lastDay=new Date(y,m+1,0).getDate();
-  return ymdFromDate(new Date(y,m,Math.min(d,lastDay)));
-}
-function daysBetweenYMD(fromIso,toIso){
-  let a=parseYMD(fromIso),b=parseYMD(toIso);
-  if(!a||!b)return 0;
-  return Math.floor((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);
-}
+function addOneMonthYMD(isoStr){let dt=parseYMD(isoStr)||new Date(),y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate();let lastDay=new Date(y,m+1,0).getDate();return ymdFromDate(new Date(y,m,Math.min(d,lastDay)))}
+function daysBetweenYMD(fromIso,toIso){let a=parseYMD(fromIso),b=parseYMD(toIso);if(!a||!b)return 0;return Math.floor((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000)}
 function readDMY(name,required=true){
   let g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);
   let dRaw=g.querySelector(".dmy-d").value.trim(),mRaw=g.querySelector(".dmy-m").value.trim(),yRaw=g.querySelector(".dmy-y").value.trim();
@@ -426,20 +409,12 @@ function setDMY(name,isoStr){
   g.querySelector(".dmy-d").value=d;g.querySelector(".dmy-m").value=m;g.querySelector(".dmy-y").value=y;
 }
 function fmtDMY(isoStr){let p=String(isoStr||"").split("-");return p.length===3?`${p[2].padStart(2,"0")}/${p[1].padStart(2,"0")}/${p[0]}`:(isoStr||"—")}
-function isEmptyDMY(name){
-  let g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);
-  return g && !g.querySelector(".dmy-d").value && !g.querySelector(".dmy-m").value && !g.querySelector(".dmy-y").value;
-}
+function isEmptyDMY(name){let g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);return g&&!g.querySelector(".dmy-d").value&&!g.querySelector(".dmy-m").value&&!g.querySelector(".dmy-y").value}
 
 let toastTimer=null;
-function showToast(msg){
-  let t=el("toast");t.textContent=msg;t.style.display="block";
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",3000);
-}
+function showToast(msg){let t=el("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",3000)}
 
-function fresh(){
-  return{rev:0,updatedAt:0,partners:[],clients:[],batches:[],sales:[],collections:[],prefs:{lastBatchId:"",lastCollectorId:"",lastSaleRate:""}};
-}
+function fresh(){return{rev:0,updatedAt:0,partners:[],clients:[],batches:[],sales:[],collections:[],prefs:{lastBatchId:"",lastCollectorId:"",lastSaleRate:""}}}
 function normalizeDb(raw){
   let base=fresh();
   if(!raw||typeof raw!=="object")return base;
@@ -468,11 +443,7 @@ const sbClient=(window.supabase&&typeof window.supabase.createClient==="function
   ?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:10}}})
   :null;
 
-function setSyncBadge(state,text){
-  lastSyncText=text;
-  let pill=el("syncStatus"),txt=el("syncStatusText");
-  if(pill&&txt){pill.className="sync-pill "+state;txt.textContent=text}
-}
+function setSyncBadge(state,text){lastSyncText=text;let pill=el("syncStatus"),txt=el("syncStatusText");if(pill&&txt){pill.className="sync-pill "+state;txt.textContent=text}}
 function loadLocal(){try{return normalizeDb(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(_){return fresh()}}
 function writeLocalOnly(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(_){}}
 
@@ -495,12 +466,7 @@ async function pushToCloud(){
   }
 }
 
-function scheduleCloudPush(){
-  if(isApplyingRemote)return;
-  clearTimeout(syncTimer);
-  setSyncBadge("syncing","بانتظار المزامنة...");
-  syncTimer=setTimeout(()=>pushToCloud(),600);
-}
+function scheduleCloudPush(){if(isApplyingRemote)return;clearTimeout(syncTimer);setSyncBadge("syncing","بانتظار المزامنة...");syncTimer=setTimeout(()=>pushToCloud(),600)}
 
 function applyRemoteData(remoteRaw,sourceLabel="تحديث فوري"){
   if(!remoteRaw||typeof remoteRaw!=="object")return;
@@ -510,7 +476,6 @@ function applyRemoteData(remoteRaw,sourceLabel="تحديث فوري"){
   if(!hasRealData&&remote.rev===0&&localHasData){pushToCloud();return}
   let isNewer=(remote.rev>(Number(db.rev)||0))||(remote.rev===(Number(db.rev)||0)&&remote.updatedAt>(Number(db.updatedAt)||0));
   if(!isNewer){setSyncBadge("live","متصل سحابيًا • مزامن");return}
-
   isApplyingRemote=true;
   db=remote;
   writeLocalOnly();
@@ -554,11 +519,7 @@ function initRealtimeSubscription(){
   }catch(err){console.warn(err)}
 }
 
-function save(syncCloud=true){
-  writeLocalOnly();
-  renderAll();
-  if(syncCloud)scheduleCloudPush();
-}
+function save(syncCloud=true){writeLocalOnly();renderAll();if(syncCloud)scheduleCloudPush()}
 
 const nameOf=(list,id)=>list.find(x=>x.id===id)?.name||"—";
 const resetEditing=()=>editing={batches:null,sales:null,collections:null,partners:null,clients:null};
@@ -586,10 +547,8 @@ function createClientRecord(name,phone,notes="",ignoreId=null){
 }
 
 function upsert(arr,editId,payload){
-  if(editId){
-    let i=arr.findIndex(x=>x.id===editId);
-    if(i>-1)arr[i]=payload;
-  } else arr.push(payload);
+  if(editId){let i=arr.findIndex(x=>x.id===editId);if(i>-1)arr[i]=payload}
+  else arr.push(payload);
 }
 
 const batchRate=b=>b&&num(b.egp)>0?num(b.kwd)/num(b.egp)*1000:0;
@@ -599,19 +558,13 @@ function avgCostRate(extraK=0,extraE=0){
   return e>0?(k/e)*1000:0;
 }
 function saleValue(s){return typeof s.saleTotalKwd==="number"?num(s.saleTotalKwd):num(s.egp)/1000*num(s.saleRate)}
-function saleCost(s){
-  if(typeof s.batchCostKwd==="number")return num(s.batchCostKwd);
-  return num(s.egp)/1000*batchRate(db.batches.find(x=>x.id===s.batchId));
-}
+function saleCost(s){if(typeof s.batchCostKwd==="number")return num(s.batchCostKwd);return num(s.egp)/1000*batchRate(db.batches.find(x=>x.id===s.batchId))}
 function saleProfit(s){return typeof s.profitKwd==="number"?num(s.profitKwd):saleValue(s)-saleCost(s)}
 function saleMargin(s){let v=saleValue(s);return v>0?(saleProfit(s)/v)*100:0}
 function saleDueDate(s){return s.dueDate||addOneMonthYMD(s.date)}
 function collected(id,ignoreColId=null){return db.collections.filter(c=>c.saleId===id&&c.id!==ignoreColId).reduce((a,c)=>a+num(c.amount),0)}
 function due(s,ignoreColId=null){return Math.max(0,saleValue(s)-collected(s.id,ignoreColId))}
-function realizedSaleProfit(s){
-  let v=saleValue(s);
-  return saleProfit(s)*(v>0?Math.min(1,Math.max(0,collected(s.id)/v)):0);
-}
+function realizedSaleProfit(s){let v=saleValue(s);return saleProfit(s)*(v>0?Math.min(1,Math.max(0,collected(s.id)/v)):0)}
 function pendingSaleProfit(s){return Math.max(0,saleProfit(s)-realizedSaleProfit(s))}
 function batchSoldEgp(batchId,ignoreSaleId=null){return db.sales.filter(s=>s.batchId===batchId&&s.id!==ignoreSaleId).reduce((a,s)=>a+num(s.egp),0)}
 function peopleTotal(a){return(a||[]).reduce((z,x)=>z+num(x.amount),0)}
@@ -639,20 +592,11 @@ const options=(a,p,selected="")=>'<option value="">'+esc(p)+'</option>'+a.map(x=
 const liveBox=items=>items.map(([label,value,cls])=>`<div class="live-item"><span>${label}</span><strong${cls?` class="${cls}"`:""}>${value}</strong></div>`).join("");
 
 function initDefaultDates(){
-  ["batchDate","collectionDate"].forEach(name=>{
-    if(isEmptyDMY(name))setDMY(name,todayStr());
-  });
-  if(isEmptyDMY("saleDate")){
-    let t=todayStr();
-    setDMY("saleDate",t);
-    setDMY("saleDueDate",addOneMonthYMD(t));
-  }
+  ["batchDate","collectionDate"].forEach(name=>{if(isEmptyDMY(name))setDMY(name,todayStr())});
+  if(isEmptyDMY("saleDate")){let t=todayStr();setDMY("saleDate",t);setDMY("saleDueDate",addOneMonthYMD(t))}
 }
 
-function syncSaleDueDateFromSaleDate(){
-  if(editing.sales)return;
-  try{setDMY("saleDueDate",addOneMonthYMD(readDMY("saleDate",true)))}catch(_){}
-}
+function syncSaleDueDateFromSaleDate(){if(editing.sales)return;try{setDMY("saleDueDate",addOneMonthYMD(readDMY("saleDate",true)))}catch(_){}}
 
 const partnerOptionsHtml=(selectedId="")=>'<option value="">اختر المساهم</option>'+db.partners.map(p=>`<option value="${p.id}"${p.id===selectedId?" selected":""}>${esc(p.name)}</option>`).join("");
 
@@ -673,8 +617,7 @@ function addSplitRow(containerId,summaryId,targetInputId,rowData={}){
 
 function resetSplitRows(containerId,summaryId,targetInputId,rows=[]){
   el(containerId).innerHTML="";
-  (rows.length?rows:[{partnerId:db.partners[0]?.id||"",amount:""}])
-    .forEach(r=>addSplitRow(containerId,summaryId,targetInputId,r));
+  (rows.length?rows:[{partnerId:db.partners[0]?.id||"",amount:""}]).forEach(r=>addSplitRow(containerId,summaryId,targetInputId,r));
 }
 
 function readSplitRows(containerId){
@@ -740,8 +683,13 @@ function renderCollectionDueHelper(){
   let s=db.sales.find(x=>x.id===el("collectionSale").value),box=el("collectionDueHelper");
   if(!s){box.innerHTML='<span>اختر طلبًا لعرض المتبقي</span>';return}
   let total=saleValue(s),rem=due(s,editing.collections),paidAmt=Math.max(0,total-rem);
-  box.innerHTML=`<span>الإجمالي: <b>${money(total)}</b> | المحصّل: <b>${money(paidAmt)}</b> | المتبقي: <b>${money(rem)}</b> د.ك</span><button type="button" class="ghost" id="fillFullDueBtn">تحصيل كامل المتبقي</button>`;
-  el("fillFullDueBtn")?.addEventListener("click",()=>{el("collectionAmount").value=rem.toFixed(3)});
+  let entered=num(el("collectionAmount")?.value);
+  let afterRem=rem-entered;
+  let remAfterHtml=afterRem<-0.0001
+    ?`<span class="bad">يتجاوز المتبقي (${money(Math.abs(afterRem))} زيادة)</span>`
+    :`<b class="${Math.abs(afterRem)<EPS?'good':''}">${money(Math.max(0,afterRem))}</b> د.ك`;
+  box.innerHTML=`<span>الإجمالي: <b>${money(total)}</b> | المحصّل: <b>${money(paidAmt)}</b> | المتبقي الحالي: <b>${money(rem)}</b> | الفاضل بعد التحصيل: ${remAfterHtml}</span><button type="button" class="ghost" id="fillFullDueBtn">تحصيل كامل المتبقي</button>`;
+  el("fillFullDueBtn")?.addEventListener("click",()=>{el("collectionAmount").value=rem.toFixed(3);renderCollectionDueHelper()});
 }
 
 function populateFilterPartySelect(){
@@ -769,9 +717,7 @@ function renderSelects(){
   el("collectionPartner").innerHTML=options(db.partners,"اختر المساهم",prevCollector);
   populateFilterPartySelect();
   if(!el("saleRate").value&&db.prefs.lastSaleRate&&!editing.sales)el("saleRate").value=db.prefs.lastSaleRate;
-  ["batchContributors","saleParticipants"].forEach(id=>{
-    el(id)?.querySelectorAll(".sp-partner").forEach(sel=>{let cur=sel.value;sel.innerHTML=partnerOptionsHtml(cur)});
-  });
+  ["batchContributors","saleParticipants"].forEach(id=>{el(id)?.querySelectorAll(".sp-partner").forEach(sel=>{let cur=sel.value;sel.innerHTML=partnerOptionsHtml(cur)})});
   renderBatchCostHelper();renderSalePricingHelper();renderCollectionDueHelper();
 }
 
@@ -853,19 +799,9 @@ function renderClients(){
 }
 
 const voucherLabel=t=>({receipt:"سند قبض تلقائي",contribution:"سند توريد تلقائي"}[t]||t);
-const scopeLabel=sc=>({
-  statement:"كشف حساب طرف",
-  followup:"المتابعة والديون",
-  profit:"المكسب والأرباح",
-  ledger:"المعاملات والسندات"
-}[sc]||sc);
+const scopeLabel=sc=>({statement:"كشف حساب طرف",followup:"المتابعة والديون",profit:"المكسب والأرباح",ledger:"المعاملات والسندات"}[sc]||sc);
 
-function inDateRange(d){
-  if(!d)return false;
-  if(filters.from&&d<filters.from)return false;
-  if(filters.to&&d>filters.to)return false;
-  return true;
-}
+function inDateRange(d){if(!d)return false;if(filters.from&&d<filters.from)return false;if(filters.to&&d>filters.to)return false;return true}
 
 function resolvedPartyFilter(){
   if(filters.partyRole==="client"||filters.partyRole==="partner")return{role:filters.partyRole,id:filters.partyId||""};
@@ -887,20 +823,12 @@ function periodText(){
   return"كامل الفترة";
 }
 
-function partyMatch(pf,clientOk,partnerOk){
-  return pf.role==="client"?clientOk:pf.role==="partner"?partnerOk:true;
-}
+function partyMatch(pf,clientOk,partnerOk){return pf.role==="client"?clientOk:pf.role==="partner"?partnerOk:true}
 const matchSaleParty=(s,pf)=>partyMatch(pf,!pf.id||s.clientId===pf.id,pf.id?(s.participants||[]).some(p=>p.partnerId===pf.id):(s.participants||[]).length>0);
 const matchBatchParty=(b,pf)=>partyMatch(pf,false,pf.id?(b.contributors||[]).some(c=>c.partnerId===pf.id):(b.contributors||[]).length>0);
-const matchCollectionParty=(c,pf)=>{
-  let s=db.sales.find(x=>x.id===c.saleId);
-  return partyMatch(pf,!pf.id||s?.clientId===pf.id,!pf.id||c.enteredBy===pf.id||(s?.participants||[]).some(p=>p.partnerId===pf.id));
-};
+const matchCollectionParty=(c,pf)=>{let s=db.sales.find(x=>x.id===c.saleId);return partyMatch(pf,!pf.id||s?.clientId===pf.id,!pf.id||c.enteredBy===pf.id||(s?.participants||[]).some(p=>p.partnerId===pf.id))};
 
-function getFiltered(arr,matchFn){
-  let pf=resolvedPartyFilter();
-  return arr.filter(x=>inDateRange(x.date)&&matchFn(x,pf)).sort((a,b)=>b.date.localeCompare(a.date));
-}
+function getFiltered(arr,matchFn){let pf=resolvedPartyFilter();return arr.filter(x=>inDateRange(x.date)&&matchFn(x,pf)).sort((a,b)=>b.date.localeCompare(a.date))}
 const getFilteredSales=()=>getFiltered(db.sales,matchSaleParty);
 const getFilteredBatches=()=>getFiltered(db.batches,matchBatchParty);
 const getFilteredCollections=()=>getFiltered(db.collections,matchCollectionParty);
@@ -908,15 +836,12 @@ const getFilteredCollections=()=>getFiltered(db.collections,matchCollectionParty
 function buildAutoVouchers(){
   let items=[];
   db.batches.forEach(b=>(b.contributors||[]).forEach((c,idx)=>items.push({
-    id:"b_"+b.id+"_"+idx,date:b.date,type:"contribution",partyType:"partner",partyId:c.partnerId,partyName:c.name,amount:num(c.amount),
+    id:"b_"+b.id+"_"+idx,refType:"batches",refId:b.id,date:b.date,type:"contribution",partyType:"partner",partyId:c.partnerId,partyName:c.name,amount:num(c.amount),
     notes:b.notes?`دفعة شراء (${b.notes})`:`دفعة شراء (${fmtDMY(b.date)})`
   })));
   db.collections.forEach(c=>{
     let s=db.sales.find(x=>x.id===c.saleId);
-    items.push({
-      id:"c_"+c.id,date:c.date,type:"receipt",partyType:"client",partyId:s?.clientId||"",partyName:nameOf(db.clients,s?.clientId),amount:num(c.amount),
-      notes:c.notes?`تحصيل طلب (${c.notes})`:`تحصيل طلب (${fmtDMY(c.date)})`
-    });
+    items.push({id:"c_"+c.id,refType:"collections",refId:c.id,date:c.date,type:"receipt",partyType:"client",partyId:s?.clientId||"",partyName:nameOf(db.clients,s?.clientId),amount:num(c.amount),notes:c.notes?`تحصيل طلب (${c.notes})`:`تحصيل طلب (${fmtDMY(c.date)})`});
   });
   return items.sort((a,b)=>b.date.localeCompare(a.date));
 }
@@ -937,21 +862,14 @@ function getOverdueDebts(){
     if(!matchSaleParty(s,pf))return;
     let rem=due(s);if(rem<=EPS)return;
     let dDate=saleDueDate(s),overdueDays=dDate<now?daysBetweenYMD(dDate,now):0,ageDays=daysBetweenYMD(s.date,now);
-    items.push({
-      clientName:nameOf(db.clients,s.clientId),clientPhone:db.clients.find(c=>c.id===s.clientId)?.phone||"—",
-      saleDate:s.date,dueDate:dDate,overdueDays,ageDays,totalVal:saleValue(s),dueAmt:rem,
-      isOverdue:overdueDays>0,isLong:overdueDays>=30||ageDays>=60
-    });
+    items.push({saleId:s.id,clientName:nameOf(db.clients,s.clientId),clientPhone:db.clients.find(c=>c.id===s.clientId)?.phone||"—",saleDate:s.date,dueDate:dDate,overdueDays,ageDays,totalVal:saleValue(s),dueAmt:rem,isOverdue:overdueDays>0,isLong:overdueDays>=30||ageDays>=60});
   });
   return items.sort((a,b)=>b.overdueDays-a.overdueDays||b.ageDays-a.ageDays);
 }
 
 function collectFollowUpAlerts(){
   let alerts=[],overdue=getOverdueDebts().filter(x=>x.isOverdue),openSales=getOverdueDebts().filter(x=>!x.isOverdue);
-  if(overdue.length){
-    let longOnes=overdue.filter(x=>x.isLong),sumOverdue=overdue.reduce((a,x)=>a+x.dueAmt,0);
-    alerts.push({level:"bad-box",text:`ديون متأخرة (${overdue.length} طلب بإجمالي ${money(sumOverdue)} د.ك)${longOnes.length?` — منها ${longOnes.length} متأخرة بشدة`:""}.`});
-  }
+  if(overdue.length){let longOnes=overdue.filter(x=>x.isLong),sumOverdue=overdue.reduce((a,x)=>a+x.dueAmt,0);alerts.push({level:"bad-box",text:`ديون متأخرة (${overdue.length} طلب بإجمالي ${money(sumOverdue)} د.ك)${longOnes.length?` — منها ${longOnes.length} متأخرة بشدة`:""}.`})}
   if(openSales.length)alerts.push({level:"warn-box",text:`أرصدة ضمن المهلة (${openSales.length} طلب بإجمالي ${money(openSales.reduce((a,x)=>a+x.dueAmt,0))} د.ك).`});
   let blocked=db.clients.filter(c=>c.status==="BLOCK");
   if(blocked.length)alerts.push({level:"bad-box",text:`مستفيدون محظورون: ${blocked.map(c=>c.name).join("، ")}.`});
@@ -968,11 +886,11 @@ function buildPartyStatementAndClaim(){
     let cCols=db.collections.filter(col=>db.sales.find(x=>x.id===col.saleId)?.clientId===c.id&&inDateRange(col.date));
     let totSales=clientTotalSales(c.id),totPaid=clientTotalPaid(c.id),totDue=clientTotalDue(c.id);
     let movements=[
-      ...cSales.map(s=>({date:s.date,kind:"طلب بيع ("+(s.terms==="deferred"?"آجل":"نقدي")+")",ref:"استحقاق "+fmtDMY(saleDueDate(s)),debit:saleValue(s),credit:0})),
-      ...cCols.map(col=>({date:col.date,kind:"سند قبض تلقائي (تحصيل)",ref:col.notes||"تحصيل طلب",debit:0,credit:num(col.amount)}))
+      ...cSales.map(s=>({date:s.date,kind:"طلب بيع ("+(s.terms==="deferred"?"آجل":"نقدي")+")",ref:"استحقاق "+fmtDMY(saleDueDate(s)),debit:saleValue(s),credit:0,type:"sales",id:s.id})),
+      ...cCols.map(col=>({date:col.date,kind:"سند قبض تلقائي (تحصيل)",ref:col.notes||"تحصيل طلب",debit:0,credit:num(col.amount),type:"collections",id:col.id}))
     ].sort((a,b)=>a.date.localeCompare(b.date));
     let running=0;
-    let rowsHtml=movements.map(m=>{running+=m.debit-m.credit;return[esc(fmtDMY(m.date)),esc(m.kind),esc(m.ref),m.debit?money(m.debit):"—",m.credit?money(m.credit):"—",`<b>${money(running)}</b>`]});
+    let rowsHtml=movements.map(m=>{running+=m.debit-m.credit;return[esc(fmtDMY(m.date)),esc(m.kind),esc(m.ref),m.debit?money(m.debit):"—",m.credit?money(m.credit):"—",`<b>${money(running)}</b>`,rowActions(m.type,m.id)]});
     let mvText=movements.map((m,i)=>`${i+1}. [${fmtDMY(m.date)}] ${m.kind} (${m.ref}) | مدين: ${money(m.debit)} | دائن: ${money(m.credit)}`).join("\n");
     let text=`إشعار مطالبة وكشف حساب مستفيد (${dateStr})\n• المستفيد: ${c.name} | الهاتف: ${c.phone}\n• إجمالي الطلبات: ${money(totSales)} د.ك | المسدّد: ${money(totPaid)} د.ك | المتبقي: ${money(totDue)} د.ك\n----------------------------------------\n${mvText||"لا توجد حركات في هذه الفترة."}`;
     let html=`
@@ -982,7 +900,7 @@ function buildPartyStatementAndClaim(){
         <div class="follow-stat"><span>إجمالي المسدد</span><strong class="good">${money(totPaid)} د.ك</strong></div>
         <div class="follow-stat"><span>المتبقي المستحق</span><strong class="${totDue>0?'bad':'good'}">${money(totDue)} د.ك</strong></div>
       </div>
-      <div class="table-wrap">${table(["التاريخ","البيان","المرجع","مدين د.ك","دائن د.ك","الرصيد د.ك"],rowsHtml,"لا توجد حركات في هذه الفترة")}</div>
+      <div class="table-wrap">${table(["التاريخ","البيان","المرجع","مدين د.ك","دائن د.ك","الرصيد د.ك","إجراء"],rowsHtml,"لا توجد حركات في هذه الفترة")}</div>
     `;
     return{html,text,title:"كشف حساب ومطالبة - "+c.name};
   }
@@ -990,26 +908,25 @@ function buildPartyStatementAndClaim(){
     let p=db.partners.find(x=>x.id===pf.id);
     if(!p)return{html:'<div class="empty">المساهم غير موجود</div>',text:"المساهم غير موجود",title:"كشف حساب شريك"};
     let m=partnerMetrics(p.id),pV=getFilteredVouchers("contribution").filter(v=>v.partyId===p.id);
-    let rowsHtml=pV.map(v=>[esc(fmtDMY(v.date)),`<span class="badge">${esc(voucherLabel(v.type))}</span>`,money(v.amount)+" د.ك",esc(v.notes||"—")]);
-    let text=`كشف حساب شريك (${dateStr}): ${p.name}\n• مساهمة الدفعات: ${money(m.capital)} د.ك | التمويل: ${money(m.funding)} د.ك | الأرباح: ${money(m.profit)} د.ك | المتبقي: ${money(m.receivable)} د.ك`;
+    let rowsHtml=pV.map(v=>[esc(fmtDMY(v.date)),`<span class="badge">${esc(voucherLabel(v.type))}</span>`,money(v.amount)+" د.ك",esc(v.notes||"—"),rowActions(v.refType,v.refId)]);
+    let text=`كشف حساب شريك (${dateStr}): ${p.name}\n• مساهمة الدفعات: ${money(m.capital)} د.ك | التمويل: ${money(m.funding)} د.ك | المتبقي: ${money(m.receivable)} د.ك`;
     let html=`
       <div class="follow-summary">
         <div class="follow-stat"><span>الشريك</span><strong>${esc(p.name)}</strong></div>
         <div class="follow-stat"><span>مساهمة الدفعات</span><strong>${money(m.capital)} د.ك</strong></div>
         <div class="follow-stat"><span>تمويل الطلبات</span><strong>${money(m.funding)} د.ك</strong></div>
-        <div class="follow-stat"><span>نصيب الأرباح</span><strong class="${m.profit>=0?'good':'bad'}">${money(m.profit)} د.ك</strong></div>
         <div class="follow-stat"><span>نصيب المتبقي</span><strong>${money(m.receivable)} د.ك</strong></div>
       </div>
-      <div class="table-wrap">${table(["التاريخ","النوع","المبلغ","البيان"],rowsHtml,"لا توجد سندات توريد في هذه الفترة")}</div>
+      <div class="table-wrap">${table(["التاريخ","النوع","المبلغ","البيان","إجراء"],rowsHtml,"لا توجد سندات توريد في هذه الفترة")}</div>
     `;
     return{html,text,title:"كشف حساب شريك - "+p.name};
   }
-  let clientRows=db.clients.map(c=>[esc(c.name),esc(c.phone),money(clientTotalSales(c.id))+" د.ك",money(clientTotalPaid(c.id))+" د.ك",`<strong class="${clientTotalDue(c.id)>0?'bad':'good'}">${money(clientTotalDue(c.id))} د.ك</strong>`,c.status==="BLOCK"?'<span class="bad">محظور</span>':"نشط"]);
-  let partnerRows=db.partners.map(p=>{let m=partnerMetrics(p.id);return[esc(p.name),money(m.capital)+" د.ك",money(m.funding)+" د.ك",`<span class="${m.profit>=0?'good':'bad'}">${money(m.profit)} د.ك</span>`,money(m.receivable)+" د.ك"]});
-  let text=`كشف أرصدة الأطراف (${dateStr})\n`+db.clients.map(c=>`• مستفيد ${c.name}: متبقي ${money(clientTotalDue(c.id))} د.ك`).join("\n")+"\n"+db.partners.map(p=>{let m=partnerMetrics(p.id);return`• مساهم ${p.name}: أرباح ${money(m.profit)} | متبقي ${money(m.receivable)} د.ك`}).join("\n");
+  let clientRows=db.clients.map(c=>[esc(c.name),esc(c.phone),money(clientTotalSales(c.id))+" د.ك",money(clientTotalPaid(c.id))+" د.ك",`<strong class="${clientTotalDue(c.id)>0?'bad':'good'}">${money(clientTotalDue(c.id))} د.ك</strong>`,c.status==="BLOCK"?'<span class="bad">محظور</span>':"نشط",rowActions("clients",c.id)]);
+  let partnerRows=db.partners.map(p=>{let m=partnerMetrics(p.id);return[esc(p.name),money(m.capital)+" د.ك",money(m.funding)+" د.ك",money(m.receivable)+" د.ك",rowActions("partners",p.id)]});
+  let text=`كشف أرصدة الأطراف (${dateStr})\n`+db.clients.map(c=>`• مستفيد ${c.name}: متبقي ${money(clientTotalDue(c.id))} د.ك`).join("\n")+"\n"+db.partners.map(p=>{let m=partnerMetrics(p.id);return`• مساهم ${p.name}: متبقي ${money(m.receivable)} د.ك`}).join("\n");
   let html=`
-    <div class="table-wrap" style="margin-bottom:12px">${table(["المستفيد","الهاتف","إجمالي الطلبات","المسدد","المتبقي","الحالة"],clientRows,"لا يوجد مستفيدون")}</div>
-    <div class="table-wrap">${table(["المساهم","مساهمة الدفعات","تمويل الطلبات","نصيب الأرباح","نصيب المتبقي"],partnerRows,"لا يوجد مساهمون")}</div>
+    <div class="table-wrap" style="margin-bottom:12px">${table(["المستفيد","الهاتف","إجمالي الطلبات","المسدد","المتبقي","الحالة","إجراء"],clientRows,"لا يوجد مستفيدون")}</div>
+    <div class="table-wrap">${table(["المساهم","مساهمة الدفعات","تمويل الطلبات","نصيب المتبقي","إجراء"],partnerRows,"لا يوجد مساهمون")}</div>
   `;
   return{html,text,title:"كشف أرصدة الأطراف"};
 }
@@ -1018,7 +935,7 @@ function renderProfitBlock(){
   let list=getFilteredSales(),totalSales=list.reduce((a,s)=>a+saleValue(s),0),totalCost=list.reduce((a,s)=>a+saleCost(s),0);
   let netProfit=totalSales-totalCost,margin=totalSales>0?(netProfit/totalSales)*100:0;
   let realized=list.reduce((a,s)=>a+realizedSaleProfit(s),0),pending=list.reduce((a,s)=>a+pendingSaleProfit(s),0);
-  let rows=list.map(s=>[esc(fmtDMY(s.date)),esc(nameOf(db.clients,s.clientId)),money(saleValue(s))+" د.ك",money(saleCost(s))+" د.ك",`<span class="${saleProfit(s)>=0?'good':'bad'}">${money(saleProfit(s))} (${saleMargin(s).toFixed(1)}%)</span>`,`<span class="good">${money(realizedSaleProfit(s))}</span>`,`<span class="warn-txt">${money(pendingSaleProfit(s))}</span>`]);
+  let rows=list.map(s=>[esc(fmtDMY(s.date)),esc(nameOf(db.clients,s.clientId)),money(saleValue(s))+" د.ك",money(saleCost(s))+" د.ك",`<span class="${saleProfit(s)>=0?'good':'bad'}">${money(saleProfit(s))} (${saleMargin(s).toFixed(1)}%)</span>`,`<span class="good">${money(realizedSaleProfit(s))}</span>`,`<span class="warn-txt">${money(pendingSaleProfit(s))}</span>`,rowActions("sales",s.id)]);
   let txt=`تقرير الأرباح (${periodText()}): المبيعات ${money(totalSales)} | التكلفة ${money(totalCost)} | صافي الربح ${money(netProfit)} (${margin.toFixed(1)}%) | محصّل ${money(realized)} | معلّق ${money(pending)}`;
   let html=`
     <div class="follow-summary">
@@ -1028,7 +945,7 @@ function renderProfitBlock(){
       <div class="follow-stat"><span>ربح محصّل</span><strong class="good">${money(realized)} د.ك</strong></div>
       <div class="follow-stat"><span>ربح معلّق</span><strong class="warn-txt">${money(pending)} د.ك</strong></div>
     </div>
-    <div class="table-wrap">${table(["التاريخ","المستفيد","البيع د.ك","التكلفة د.ك","صافي الربح","ربح محصّل","ربح معلّق"],rows,"لا توجد مبيعات في هذه الفترة")}</div>
+    <div class="table-wrap">${table(["التاريخ","المستفيد","البيع د.ك","التكلفة د.ك","صافي الربح","ربح محصّل","ربح معلّق","إجراء"],rows,"لا توجد مبيعات في هذه الفترة")}</div>
   `;
   return{html,txt};
 }
@@ -1037,12 +954,12 @@ function renderFollowUpBlock(){
   let alerts=collectFollowUpAlerts(),overdueList=getOverdueDebts();
   let rows=overdueList.map(x=>{
     let b=x.isLong?'<span class="badge badge-bad">متأخر جدًا ('+x.overdueDays+'ي)</span>':x.isOverdue?'<span class="badge badge-warn">متأخر ('+x.overdueDays+'ي)</span>':'<span class="badge badge-good">ضمن المهلة ('+x.ageDays+'ي)</span>';
-    return[esc(x.clientName),esc(x.clientPhone),esc(fmtDMY(x.saleDate)),esc(fmtDMY(x.dueDate)),money(x.totalVal)+" د.ك",`<b>${money(x.dueAmt)} د.ك</b>`,b];
+    return[esc(x.clientName),esc(x.clientPhone),esc(fmtDMY(x.saleDate)),esc(fmtDMY(x.dueDate)),money(x.totalVal)+" د.ك",`<b>${money(x.dueAmt)} د.ك</b>`,b,rowActions("sales",x.saleId)];
   });
   let txt=`تقرير المتابعة والديون:\n`+overdueList.map((x,i)=>`${i+1}. ${x.clientName} | استحقاق ${fmtDMY(x.dueDate)} | متبقي ${money(x.dueAmt)} د.ك`).join("\n");
   let html=`
     <div class="alert-list" style="margin-bottom:12px">${alerts.map(a=>`<div class="alert-item ${a.level}">${esc(a.text)}</div>`).join("")}</div>
-    <div class="table-wrap">${table(["المستفيد","الهاتف","الطلب","الاستحقاق","الإجمالي","المتبقي","الحالة"],rows,"لا توجد ديون متبقية")}</div>
+    <div class="table-wrap">${table(["المستفيد","الهاتف","الطلب","الاستحقاق","الإجمالي","المتبقي","الحالة","إجراء"],rows,"لا توجد ديون متبقية")}</div>
   `;
   return{html,txt};
 }
@@ -1050,65 +967,38 @@ function renderFollowUpBlock(){
 function renderLedgerBlock(type="all"){
   let items=[];
   const push=(isoDate,cells,textLine)=>items.push({iso:isoDate,cells,text:textLine});
-
   if(type==="all"||type==="voucher"){
     getFilteredVouchers(null).forEach(v=>{
-      push(v.date,[
-        esc(fmtDMY(v.date)),
-        `<span class="badge">${esc(voucherLabel(v.type))}</span>`,
-        esc(v.partyName||"—"),
-        money(v.amount)+" د.ك",
-        esc(v.notes||"—")
-      ],`[${fmtDMY(v.date)}] ${voucherLabel(v.type)} | ${v.partyName||"—"} | ${money(v.amount)} د.ك`);
+      push(v.date,[esc(fmtDMY(v.date)),`<span class="badge">${esc(voucherLabel(v.type))}</span>`,esc(v.partyName||"—"),money(v.amount)+" د.ك",esc(v.notes||"—"),rowActions(v.refType,v.refId)],`[${fmtDMY(v.date)}] ${voucherLabel(v.type)} | ${v.partyName||"—"} | ${money(v.amount)} د.ك`);
     });
   }
   if(type==="all"||type==="batch"){
     getFilteredBatches().forEach(b=>{
       let names=(b.contributors||[]).map(p=>p.name+" ("+money(p.amount)+")").join("، ")||"—";
-      push(b.date,[
-        esc(fmtDMY(b.date)),
-        '<span class="badge">دفعة شراء</span>',
-        esc(names),
-        money(b.kwd)+" د.ك / "+egp(b.egp)+" ج.م",
-        esc(b.notes||"—")
-      ],`[${fmtDMY(b.date)}] دفعة شراء | ${names} | ${money(b.kwd)} د.ك`);
+      push(b.date,[esc(fmtDMY(b.date)),'<span class="badge">دفعة شراء</span>',esc(names),money(b.kwd)+" د.ك / "+egp(b.egp)+" ج.م",esc(b.notes||"—"),rowActions("batches",b.id)],`[${fmtDMY(b.date)}] دفعة شراء | ${names} | ${money(b.kwd)} د.ك`);
     });
   }
   if(type==="all"||type==="sale"){
     getFilteredSales().forEach(s=>{
       let info=`${nameOf(db.clients,s.clientId)} — ربح ${money(saleProfit(s))} — متبقي ${money(due(s))} د.ك`;
-      push(s.date,[
-        esc(fmtDMY(s.date)),
-        '<span class="badge">طلب بيع</span>',
-        esc(info),
-        money(saleValue(s))+" د.ك",
-        esc(s.notes||"—")
-      ],`[${fmtDMY(s.date)}] طلب بيع | ${info}`);
+      push(s.date,[esc(fmtDMY(s.date)),'<span class="badge">طلب بيع</span>',esc(info),money(saleValue(s))+" د.ك",esc(s.notes||"—"),rowActions("sales",s.id)],`[${fmtDMY(s.date)}] طلب بيع | ${info}`);
     });
   }
   if(type==="all"||type==="collection"){
     getFilteredCollections().forEach(c=>{
       let s=db.sales.find(x=>x.id===c.saleId),cName=nameOf(db.clients,s?.clientId);
       let info=`مستفيد: ${cName} — بواسطة: ${nameOf(db.partners,c.enteredBy)}`;
-      push(c.date,[
-        esc(fmtDMY(c.date)),
-        '<span class="badge badge-good">تحصيل</span>',
-        esc(info),
-        money(c.amount)+" د.ك",
-        esc(c.notes||"—")
-      ],`[${fmtDMY(c.date)}] تحصيل | ${cName} | ${money(c.amount)} د.ك`);
+      push(c.date,[esc(fmtDMY(c.date)),'<span class="badge badge-good">تحصيل</span>',esc(info),money(c.amount)+" د.ك",esc(c.notes||"—"),rowActions("collections",c.id)],`[${fmtDMY(c.date)}] تحصيل | ${cName} | ${money(c.amount)} د.ك`);
     });
   }
-
   items.sort((a,b)=>b.iso.localeCompare(a.iso));
   let rows=items.map(i=>i.cells),txt=items.map(i=>i.text).join("\n")||"لا توجد حركات";
-  let html=`<div class="table-wrap">${table(["التاريخ","النوع","التفاصيل","القيمة","ملاحظات"],rows,"لا توجد حركات مطابقة")}</div>`;
+  let html=`<div class="table-wrap">${table(["التاريخ","النوع","التفاصيل","القيمة","ملاحظات","إجراء"],rows,"لا توجد حركات مطابقة")}</div>`;
   return{html,txt};
 }
 
 function composeUnifiedOutput(){
-  let sc=filters.scope;
-  let lt=filters.ledgerType||"all";
+  let sc=filters.scope,lt=filters.ledgerType||"all";
   let ledgerTitles={all:"كل الحركات",batch:"دفعات الشراء",sale:"طلبات المبيعات",collection:"التحصيلات",voucher:"السندات التلقائية"};
   let builders={
     statement:()=>{let st=buildPartyStatementAndClaim();return[{title:st.title,html:st.html,txt:st.text}]},
@@ -1117,7 +1007,6 @@ function composeUnifiedOutput(){
     ledger:()=>[{title:ledgerTitles[lt]||"المعاملات",...renderLedgerBlock(lt)}]
   };
   let sections=(builders[sc]||builders.statement)();
-
   let bodyHtml=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h3 style="margin:0">${esc(scopeLabel(sc))}</h3><span class="badge">${esc(periodText())} — ${esc(partyDisplayText())}</span></div>`+
     sections.map(s=>`<div class="sub-block"><div class="sub-block-title">${esc(s.title)}</div>${s.html}</div>`).join("");
   let fullText=`${scopeLabel(sc)} | ${periodText()} | ${partyDisplayText()}\n========================================\n`+sections.map(s=>"【 "+s.title+" 】\n"+s.txt).join("\n\n");
@@ -1127,9 +1016,7 @@ function composeUnifiedOutput(){
 
 async function shareFullText(title,text){
   if(!text.trim())return showToast("لا يوجد نص للمشاركة");
-  if(navigator.share&&text.length<=6000){
-    try{await navigator.share({title,text});return showToast("تمت المشاركة")}catch(e){if(e?.name==="AbortError")return}
-  }
+  if(navigator.share&&text.length<=6000){try{await navigator.share({title,text});return showToast("تمت المشاركة")}catch(e){if(e?.name==="AbortError")return}}
   try{await navigator.clipboard?.writeText(text)}catch(_){}
   if(text.length<=1800){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");showToast("تم فتح واتساب ونسخ النص")}
   else showToast("تم نسخ التقرير بالكامل — الصقه في واتساب");
@@ -1200,11 +1087,7 @@ function resetForm(type,date){
   else if(type==="collections"){setDMY("collectionDate",t);if(db.prefs.lastCollectorId)el("collectionPartner").value=db.prefs.lastCollectorId;renderCollectionDueHelper()}
 }
 
-function cancelEdit(type){
-  editing[type]=null;
-  setFormMode(type,false);
-  resetForm(type);
-}
+function cancelEdit(type){editing[type]=null;setFormMode(type,false);resetForm(type)}
 
 function startEdit(type,id){
   let item=db[type]?.find(x=>x.id===id);if(!item)return;
@@ -1367,9 +1250,10 @@ el("saleAddRow").addEventListener("click",()=>addSplitRow("saleParticipants","sa
 ["saleEgp","saleRate"].forEach(id=>el(id).addEventListener("input",renderSalePricingHelper));
 el("saleBatch").addEventListener("change",renderSalePricingHelper);
 el("collectionSale").addEventListener("change",renderCollectionDueHelper);
+el("collectionAmount").addEventListener("input",renderCollectionDueHelper);
 
 document.querySelectorAll("#groupTabs .group-tab").forEach(btn=>{
-  btn.addEventListener("click",()=>{let g=btn.dataset.group;applyGroupFilter(g);goToPage(g==="ops"?"home":"parties")});
+  btn.addEventListener("click",()=>{let g=btn.dataset.group;applyGroupFilter(g);goToPage(g==="ops"?"home":"accounts")});
 });
 document.querySelectorAll("#nav button").forEach(btn=>btn.addEventListener("click",()=>goToPage(btn.dataset.page)));
 
@@ -1406,10 +1290,6 @@ syncDefaultDateRange(true);
 renderAll();
 pullFromCloud(false);
 initRealtimeSubscription();
-} catch (err) {
-  console.error(err);
-  try{showToast("حصل خطأ في تشغيل السكريبت");}catch(_){}
-}
 </script>
 </body>
 </html>
