@@ -247,6 +247,8 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
       <div class="field"><label>من تاريخ (افتراضي: أول معاملة)</label><div class="dmy-group" data-dmy="fltFrom"></div></div>
       <div class="field"><label>إلى تاريخ (افتراضي: اليوم)</label><div class="dmy-group" data-dmy="fltTo"></div></div>
       <div class="field"><label>نوع التقرير</label><select id="fltScope">
+        <option value="sales_report">📦 تقرير المبيعات (والدفعة المرتبطة)</option>
+        <option value="batches_report">📥 تقرير المشتريات (المباع والربح ونسبته)</option>
         <option value="statement">📄 كشف حساب طرف</option>
         <option value="followup">⚠️ المتابعة والديون</option>
         <option value="profit">📊 المكسب والأرباح</option>
@@ -439,7 +441,7 @@ function normalizeDb(raw){
 
 let db=loadLocal();
 let editing={batches:null,sales:null,collections:null,partners:null,clients:null};
-let filters={from:"",to:"",scope:"statement",partyRole:"all",partyId:"",ledgerType:"all"};
+let filters={from:"",to:"",scope:"sales_report",partyRole:"all",partyId:"",ledgerType:"all"};
 let dateRangeInitialized=false;
 let clientQuery="";
 let isApplyingRemote=false;
@@ -831,7 +833,14 @@ function renderArchive(){
 }
 
 const voucherLabel=t=>({receipt:"سند قبض تلقائي",contribution:"سند توريد تلقائي"}[t]||t);
-const scopeLabel=sc=>({statement:"كشف حساب طرف",followup:"المتابعة والديون",profit:"المكسب والأرباح",ledger:"المعاملات والسندات"}[sc]||sc);
+const scopeLabel=sc=>({
+  sales_report:"تقرير المبيعات والدفعات",
+  batches_report:"تقرير المشتريات والأرباح",
+  statement:"كشف حساب طرف",
+  followup:"المتابعة والديون",
+  profit:"المكسب والأرباح",
+  ledger:"المعاملات والسندات"
+}[sc]||sc);
 
 function inDateRange(d){if(!d)return false;if(filters.from&&d<filters.from)return false;if(filters.to&&d>filters.to)return false;return true}
 
@@ -864,6 +873,95 @@ function getFiltered(arr,matchFn){let pf=resolvedPartyFilter();return arr.filter
 const getFilteredSales=()=>getFiltered(db.sales,matchSaleParty);
 const getFilteredBatches=()=>getFiltered(db.batches,matchBatchParty);
 const getFilteredCollections=()=>getFiltered(db.collections,matchCollectionParty);
+
+function batchRefLabel(batchId){
+  let b=db.batches.find(x=>x.id===batchId);
+  if(!b)return"دفعة غير محددة";
+  return`دفعة ${fmtDMY(b.date)} (${money(batchRate(b))} / 1000)`;
+}
+
+function renderSalesReportBlock(){
+  let list=getFilteredSales();
+  let totalEgp=list.reduce((a,s)=>a+num(s.egp),0);
+  let totalKwd=list.reduce((a,s)=>a+saleValue(s),0);
+  let totalProfit=list.reduce((a,s)=>a+saleProfit(s),0);
+  let rows=list.map(s=>[
+    esc(fmtDMY(s.date)),
+    esc(nameOf(db.clients,s.clientId)),
+    `<b>${egp(s.egp)} ج.م</b>`,
+    `<b>${money(saleValue(s))} د.ك</b>`,
+    money(s.saleRate),
+    esc(batchRefLabel(s.batchId)),
+    `<span class="${saleProfit(s)>=0?'good':'bad'}">${money(saleProfit(s))} د.ك</span>`,
+    rowActions("sales",s.id)
+  ]);
+  let txt=`تقرير المبيعات (${periodText()}):\n`+list.map((s,i)=>`${i+1}. ${nameOf(db.clients,s.clientId)} | ${egp(s.egp)} ج.م | ${money(saleValue(s))} د.ك | ${batchRefLabel(s.batchId)}`).join("\n");
+  let html=`
+    <div class="follow-summary">
+      <div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div>
+      <div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(totalEgp)} ج.م</strong></div>
+      <div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(totalKwd)} د.ك</strong></div>
+      <div class="follow-stat"><span>إجمالي الربح</span><strong class="${totalProfit>=0?'good':'bad'}">${money(totalProfit)} د.ك</strong></div>
+    </div>
+    <div class="table-wrap">${table(["التاريخ","المستفيد","القيمة (ج.م)","القيمة (د.ك)","سعر/1000","دفعة المشتريات","الربح","إجراء"],rows,"لا توجد مبيعات في الفترة المحددة")}</div>
+  `;
+  return{html,txt};
+}
+
+function renderBatchesReportBlock(){
+  let list=getFilteredBatches();
+  let sumBatchKwd=list.reduce((a,b)=>a+num(b.kwd),0);
+  let sumSoldEgp=0,sumSoldKwd=0,sumProfitKwd=0;
+
+  let rows=list.map(b=>{
+    let bSales=db.sales.filter(s=>s.batchId===b.id);
+    let soldEgp=bSales.reduce((a,s)=>a+num(s.egp),0);
+    let soldKwd=bSales.reduce((a,s)=>a+saleValue(s),0);
+    let profitKwd=bSales.reduce((a,s)=>a+saleProfit(s),0);
+    let remEgp=Math.max(0,num(b.egp)-soldEgp);
+    let marginPct=soldKwd>0?(profitKwd/soldKwd)*100:0;
+
+    sumSoldEgp+=soldEgp;
+    sumSoldKwd+=soldKwd;
+    sumProfitKwd+=profitKwd;
+
+    let pctBadge=soldKwd>0
+      ?`<span class="badge ${marginPct>=0?'badge-good':'badge-bad'}">${marginPct.toFixed(1)}%</span>`
+      :'<span class="badge">0.0%</span>';
+
+    return[
+      esc(fmtDMY(b.date)),
+      money(b.kwd)+" د.ك / "+egp(b.egp)+" ج.م",
+      `<b>${egp(soldEgp)} ج.م</b>`,
+      `<b>${money(soldKwd)} د.ك</b>`,
+      egp(remEgp)+" ج.م",
+      `<span class="${profitKwd>=0?'good':'bad'}">${money(profitKwd)} د.ك</span>`,
+      pctBadge,
+      rowActions("batches",b.id)
+    ];
+  });
+
+  let overallPct=sumSoldKwd>0?(sumProfitKwd/sumSoldKwd)*100:0;
+  let txt=`تقرير المشتريات (${periodText()}):\n`+list.map((b,i)=>{
+    let bSales=db.sales.filter(s=>s.batchId===b.id);
+    let sEgp=bSales.reduce((a,s)=>a+num(s.egp),0);
+    let sKwd=bSales.reduce((a,s)=>a+saleValue(s),0);
+    let pKwd=bSales.reduce((a,s)=>a+saleProfit(s),0);
+    let pct=sKwd>0?((pKwd/sKwd)*100).toFixed(1):"0.0";
+    return`${i+1}. دفعة ${fmtDMY(b.date)} | مباع: ${egp(sEgp)} ج.م (${money(sKwd)} د.ك) | الربح: ${money(pKwd)} د.ك | النسبة: ${pct}%`;
+  }).join("\n");
+
+  let html=`
+    <div class="follow-summary">
+      <div class="follow-stat"><span>إجمالي المشتريات</span><strong>${money(sumBatchKwd)} د.ك</strong></div>
+      <div class="follow-stat"><span>المباع بالجنيه</span><strong>${egp(sumSoldEgp)} ج.م</strong></div>
+      <div class="follow-stat"><span>قيمة المبيعات (د.ك)</span><strong>${money(sumSoldKwd)} د.ك</strong></div>
+      <div class="follow-stat"><span>الربح ونسبته</span><strong class="${sumProfitKwd>=0?'good':'bad'}">${money(sumProfitKwd)} د.ك (${overallPct.toFixed(1)}%)</strong></div>
+    </div>
+    <div class="table-wrap">${table(["تاريخ الدفعة","أصل الدفعة","المباع (ج.م)","قيمة البيع (د.ك)","المتبقي (ج.م)","قيمة الربح","نسبة الربح","إجراء"],rows,"لا توجد دفعات مشتريات في الفترة المحددة")}</div>
+  `;
+  return{html,txt};
+}
 
 function buildAutoVouchers(){
   let items=[];
@@ -1037,12 +1135,14 @@ function composeUnifiedOutput(){
   let sc=filters.scope,lt=filters.ledgerType||"all";
   let ledgerTitles={all:"كل الحركات",batch:"دفعات الشراء",sale:"طلبات المبيعات",collection:"التحصيلات",voucher:"السندات التلقائية"};
   let builders={
+    sales_report:()=>[{title:"تقرير المبيعات والدفعة المرتبطة",...renderSalesReportBlock()}],
+    batches_report:()=>[{title:"تقرير المشتريات (المباع والربح ونسبته)",...renderBatchesReportBlock()}],
     statement:()=>{let st=buildPartyStatementAndClaim();return[{title:st.title,html:st.html,txt:st.text}]},
     followup:()=>[{title:"تقرير المتابعة والديون",...renderFollowUpBlock()}],
     profit:()=>[{title:"تقرير المكسب والأرباح",...renderProfitBlock()}],
     ledger:()=>[{title:ledgerTitles[lt]||"المعاملات",...renderLedgerBlock(lt)}]
   };
-  let sections=(builders[sc]||builders.statement)();
+  let sections=(builders[sc]||builders.sales_report)();
   let bodyHtml=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h3 style="margin:0">${esc(scopeLabel(sc))}</h3><span class="badge">${esc(periodText())} — ${esc(partyDisplayText())}</span></div>`+
     sections.map(s=>`<div class="sub-block"><div class="sub-block-title">${esc(s.title)}</div>${s.html}</div>`).join("");
   let fullText=`${scopeLabel(sc)} | ${periodText()} | ${partyDisplayText()}\n========================================\n`+sections.map(s=>"【 "+s.title+" 】\n"+s.txt).join("\n\n");
