@@ -436,20 +436,43 @@ function showToast(msg){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",3200);
 }
 
-const fresh=()=>({rev:0,updatedAt:0,clients:[],batches:[],sales:[],collections:[],archived:[],prefs:{lastBatchId:"",lastSaleRate:""}});
+const fresh=()=>({rev:0,updatedAt:0,lastCloudSync:0,clients:[],batches:[],sales:[],collections:[],archived:[],tombstones:{},prefs:{lastBatchId:"",lastSaleRate:""}});
 function normalizeDb(raw){
   const base=fresh();
   if(!raw||typeof raw!=="object")return base;
   return{
     ...base,...raw,
     rev:Number(raw.rev)||0,updatedAt:Number(raw.updatedAt)||0,
+    lastCloudSync:Number(raw.lastCloudSync)||0,
     clients:Array.isArray(raw.clients)?raw.clients:[],
     batches:Array.isArray(raw.batches)?raw.batches:[],
     sales:Array.isArray(raw.sales)?raw.sales:[],
     collections:Array.isArray(raw.collections)?raw.collections:[],
     archived:Array.isArray(raw.archived)?raw.archived:[],
+    tombstones:raw.tombstones&&typeof raw.tombstones==="object"?raw.tombstones:{},
     prefs:{...base.prefs,...(raw.prefs||{})}
   };
+}
+
+/* دمج قائمة: السحابة أساس + المحلي الأحدث فوقه + احترام Tombstones */
+function overlayList(cloudArr,localArr,tombs){
+  const map=new Map(cloudArr.map(x=>[x.id,x]));
+  localArr.forEach(x=>{
+    if(tombs[x.id]&&tombs[x.id]>(x.updatedAt||0))return;
+    const cur=map.get(x.id);
+    if(!cur||(x.updatedAt||0)>(cur.updatedAt||0))map.set(x.id,x);
+  });
+  return[...map.values()].filter(x=>!(tombs[x.id]&&tombs[x.id]>(x.updatedAt||0)));
+}
+/* دمج أرشيف: توحيد بدون تكرار */
+function overlayArchive(cloudArr,localArr){
+  return[...new Map([...cloudArr,...localArr].map(a=>[a.item?.id||a.deletedAt,a])).values()];
+}
+/* توحيد tombstones: الأحدث لكل معرف */
+function mergeTombs(a,b){
+  const out={...a};
+  for(const k in b)if((b[k]||0)>(out[k]||0))out[k]=b[k];
+  return out;
 }
 
 let db=loadLocal();
@@ -470,21 +493,23 @@ async function pushToCloud(){
   if(!sbClient){setSyncBadge("offline","تعذر تهيئة Supabase");return false}
   setSyncBadge("syncing","جاري المزامنة...");
   try{
-    const oldRev=Number(db.rev)||0;
-    const payloadData={...db,rev:oldRev+1,updatedAt:Date.now()};
     const {data:current,error:readErr}=await sbClient.from(CLOUD_TABLE).select("data").eq("id",CLOUD_ROW_ID).maybeSingle();
     if(readErr)throw readErr;
-    const cloudRev=Number(current?.data?.rev)||0;
-    if(oldRev>0&&cloudRev>oldRev){
-      setSyncBadge("offline","تعارض — جلب أحدث نسخة");
-      showToast("جهاز آخر عدّل البيانات — جلب آخر نسخة");
-      await pullFromCloud(false);
-      return false;
-    }
-    const {error}=await sbClient.from(CLOUD_TABLE).upsert({id:CLOUD_ROW_ID,data:payloadData},{onConflict:"id"});
+    const cloud=normalizeDb(current?.data);
+    const tombs=mergeTombs(cloud.tombstones,db.tombstones);
+    const merged={
+      rev:(Number(db.rev)||0)+1,updatedAt:Date.now(),
+      clients:overlayList(cloud.clients,db.clients,tombs),
+      batches:overlayList(cloud.batches,db.batches,tombs),
+      sales:overlayList(cloud.sales,db.sales,tombs),
+      collections:overlayList(cloud.collections,db.collections,tombs),
+      archived:overlayArchive(cloud.archived,db.archived),
+      tombstones:tombs,
+      prefs:{...cloud.prefs,...db.prefs}
+    };
+    const {error}=await sbClient.from(CLOUD_TABLE).upsert({id:CLOUD_ROW_ID,data:merged},{onConflict:"id"});
     if(error)throw error;
-    db=normalizeDb(payloadData);
-    writeLocalOnly();
+    db={...merged,lastCloudSync:Date.now()};writeLocalOnly();renderAll();
     setSyncBadge("live","متصل سحابيًا • مزامن");
     return true;
   }catch(err){
@@ -508,10 +533,21 @@ function applyRemoteData(remoteRaw,sourceLabel="تحديث فوري"){
   const hasReal=(remote.clients.length+remote.batches.length+remote.sales.length+remote.collections.length)>0;
   const localHas=(db.clients.length+db.batches.length+db.sales.length+db.collections.length)>0;
   if(!hasReal&&remote.rev===0&&localHas){pushToCloud();return}
-  const isNewer=(remote.rev>(Number(db.rev)||0))||(remote.rev===(Number(db.rev)||0)&&remote.updatedAt>(Number(db.updatedAt)||0));
-  if(!isNewer){setSyncBadge("live","متصل سحابيًا • مزامن");return}
+  const tombs=mergeTombs(remote.tombstones,db.tombstones);
   isApplyingRemote=true;
-  db=remote;writeLocalOnly();syncDefaultDateRange(true);renderAll();
+  db={
+    rev:Math.max(Number(db.rev)||0,Number(remote.rev)||0)+1,
+    updatedAt:Date.now(),
+    lastCloudSync:Date.now(),
+    clients:overlayList(remote.clients,db.clients,tombs),
+    batches:overlayList(remote.batches,db.batches,tombs),
+    sales:overlayList(remote.sales,db.sales,tombs),
+    collections:overlayList(remote.collections,db.collections,tombs),
+    archived:overlayArchive(remote.archived,db.archived),
+    tombstones:tombs,
+    prefs:{...remote.prefs,...db.prefs}
+  };
+  writeLocalOnly();syncDefaultDateRange(true);renderAll();
   isApplyingRemote=false;
   setSyncBadge("live","متصل سحابيًا • "+sourceLabel);
 }
@@ -569,12 +605,13 @@ function createClientRecord(name,phone,notes="",ignoreId=null){
   if(!cleanName)throw Error("أدخل اسم المستفيد");
   if(!cleanPhone)throw Error("أدخل رقم هاتف المستفيد");
   if(db.clients.some(c=>c.id!==ignoreId&&c.phone.trim()===cleanPhone))throw Error("رقم الهاتف مسجل بالفعل");
-  return{id:ignoreId||uid(),name:cleanName,phone:cleanPhone,notes:String(notes||"").trim(),status:"ACTIVE"};
+  return{id:ignoreId||uid(),name:cleanName,phone:cleanPhone,notes:String(notes||"").trim(),status:"ACTIVE",updatedAt:Date.now()};
 }
 
 function upsert(arr,editId,payload){
-  if(editId){const i=arr.findIndex(x=>x.id===editId);if(i>-1)arr[i]=payload}
-  else arr.push(payload);
+  const stamped={...payload,updatedAt:Date.now()};
+  if(editId){const i=arr.findIndex(x=>x.id===editId);if(i>-1)arr[i]=stamped}
+  else arr.push(stamped);
 }
 
 const batchRate=b=>b&&num(b.egp)>0?num(b.kwd)/num(b.egp)*1000:0;
@@ -1030,6 +1067,7 @@ function del(type,id){
   if(!item)return showToast("السجل غير موجود");
   if(editing[type]===id)cancelEdit(type);
   db.archived.push({type,item,deletedAt:Date.now()});
+  db.tombstones[id]=Date.now();
   db[type]=db[type].filter(x=>x.id!==id);
   save(true);showToast("تم نقل السجل إلى الأرشيف");
 }
@@ -1037,7 +1075,9 @@ function del(type,id){
 function restoreArchived(idx){
   const entry=db.archived[idx];if(!entry)return showToast("العنصر غير موجود");
   if(db[entry.type].some(x=>x.id===entry.item.id))return showToast("لا يمكن الاسترجاع — يوجد سجل بنفس المعرف");
-  db[entry.type].push(entry.item);db.archived.splice(idx,1);
+  db[entry.type].push({...entry.item,updatedAt:Date.now()});
+  delete db.tombstones[entry.item.id];
+  db.archived.splice(idx,1);
   save(true);showToast("تم استرجاع السجل");
 }
 
@@ -1045,13 +1085,14 @@ function purgeArchived(idx){
   const entry=db.archived[idx];if(!entry)return showToast("العنصر غير موجود");
   if(isItemLinked(entry.type,entry.item?.id))return showToast("لا يمكن حذف سجل مرتبط بعملية نشطة");
   if(!confirm("حذف نهائي من الأرشيف ولن يمكن استرجاعه. متابعة؟"))return;
+  if(entry.item?.id)db.tombstones[entry.item.id]=Date.now();
   db.archived.splice(idx,1);
   save(true);showToast("تم الحذف النهائي من الأرشيف");
 }
 
 function toggleBlock(id){
   const c=db.clients.find(x=>x.id===id);
-  if(c){c.status=c.status==="BLOCK"?"ACTIVE":"BLOCK";save(true)}
+  if(c){c.status=c.status==="BLOCK"?"ACTIVE":"BLOCK";c.updatedAt=Date.now();save(true)}
 }
 
 /* --- الأحداث --- */
@@ -1094,7 +1135,7 @@ el("forceSyncBtn").addEventListener("click",()=>pullFromCloud(true));
 
 addHandler("clientForm",(d,form)=>{
   const editId=editing.clients,rec=createClientRecord(d.name,d.phone,d.notes,editId);
-  if(editId){const idx=db.clients.findIndex(x=>x.id===editId);if(idx>-1)db.clients[idx]={...db.clients[idx],...rec};cancelEdit("clients")}
+  if(editId){const idx=db.clients.findIndex(x=>x.id===editId);if(idx>-1)db.clients[idx]={...db.clients[idx],...rec,updatedAt:Date.now()};cancelEdit("clients")}
   else{db.clients.push(rec);form.reset()}
 });
 
@@ -1229,7 +1270,8 @@ el("clearBtn").onclick=()=>{
   if(!confirm("سيتم حذف كل البيانات نهائيًا (بما فيها الأرشيف). هل أنت متأكد؟"))return;
   if(!confirm("تأكيد أخير لمسح جميع البيانات؟"))return;
   resetEditing();
-  db={...fresh(),rev:(Number(db.rev)||0)+1,updatedAt:Date.now()};
+  db={...fresh(),rev:(Number(db.rev)||0)+1,updatedAt:Date.now(),
+    tombstones:Object.fromEntries([...db.clients,...db.batches,...db.sales,...db.collections].map(x=>[x.id,Date.now()]))};
   dateRangeInitialized=false;save(true);showToast("تم مسح جميع البيانات");
 };
 
@@ -1237,9 +1279,16 @@ buildDMYInputs();
 applyGroupFilter("ops");
 syncDefaultDateRange(true);
 renderAll();
-pullFromCloud(false);
+pullFromCloud(false).then(()=>{
+  if((db.updatedAt||0)>(db.lastCloudSync||0)&&(db.clients.length+db.batches.length+db.sales.length+db.collections.length)>0){
+    scheduleCloudPush();
+  }
+});
 initRealtimeSubscription();
 addEventListener("focus",()=>pullFromCloud(false));
+addEventListener("online",()=>{
+  if((db.updatedAt||0)>(db.lastCloudSync||0))scheduleCloudPush();
+});
 </script>
 </body>
 </html>
