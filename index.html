@@ -6,11 +6,13 @@
 <meta name="theme-color" content="#102b46">
 <title>نظام إدارة التحويلات</title>
 <style>
-:root{--bg:#f3f6fa;--card:#fff;--main:#102b46;--blue:#1769aa;--green:#13845b;--red:#c0392b;--amber:#b45309;--muted:#718096;--line:#e3eaf1;--soft:#f8fafc}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#233044}
-header{background:var(--main);color:white;padding:16px}
+:root{--bg:#f3f6fa;--card:#fff;--main:#102b46;--blue:#1769aa;--green:#13845b;--red:#c0392b;--muted:#718096;--line:#e3eaf1;--soft:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#233044}
+header{background:var(--main);color:#fff;padding:16px}
 .hdr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:#c9d7e5;font-size:12px}
+header h1{font-size:19px;margin:0 0 4px}
+header p{margin:0;color:#c9d7e5;font-size:12px}
 .sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:bold;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
 .sync-dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;display:inline-block}
 .sync-pill.live .sync-dot{background:#34d399}
@@ -21,49 +23,79 @@ header h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:#c9d7e5;font-siz
 .group-tab{border:1px solid #d7e2ec;background:#f4f7fb;color:#233044;border-radius:10px;padding:9px 10px;font-weight:bold;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
 .group-tab.active{background:var(--main);color:#fff;border-color:var(--main)}
 
-nav{display:flex;gap:7px;padding:8px 12px 10px;background:white;overflow-x:auto;position:sticky;top:56px;z-index:5;border-bottom:1px solid var(--line)}
-nav button{white-space:nowrap;border:0;border-radius:9px;padding:9px 12px;background:#edf2f7;color:#34445a;font-weight:bold;font-size:13px}nav button.active{background:var(--blue);color:white}
+nav{display:flex;gap:7px;padding:8px 12px 10px;background:#fff;overflow-x:auto;position:sticky;top:56px;z-index:5;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;border-radius:9px;padding:9px 12px;background:#edf2f7;color:#34445a;font-weight:bold;font-size:13px}
+nav button.active{background:var(--blue);color:#fff}
 
-main{max-width:1100px;margin:auto;padding:14px}section.page{display:none}section.page.active{display:block}h2{font-size:19px;margin:8px 0 15px}h3{font-size:15px;margin:0 0 12px}
+main{max-width:1100px;margin:auto;padding:14px}
+section.page{display:none}
+section.page.active{display:block}
+h2{font-size:19px;margin:8px 0 15px}
+h3{font-size:15px;margin:0 0 12px}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:15px}
 .stack-col{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .card,.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:12px}
 .stack-col .panel{margin-bottom:0}
-.metric small{display:block;color:var(--muted);margin-bottom:8px}.metric strong{font-size:19px;color:var(--main);display:block}.metric em{display:block;font-style:normal;font-size:11px;color:#526174;margin-top:6px}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:6px}.span-2{grid-column:1/-1}label{font-size:12px;font-weight:bold;color:#526174}
-input,select,textarea{width:100%;padding:11px;border:1px solid #d6e0e9;border-radius:9px;background:white;font:inherit;font-size:14px;min-width:0}textarea{min-height:70px;resize:vertical}
-button{font:inherit;cursor:pointer}.primary,.secondary,.danger,.ghost{border:0;border-radius:9px;padding:11px 15px;font-weight:bold}.primary{background:var(--blue);color:white}.secondary{background:#e8eef5;color:#33465c}.ghost{background:#f1f5f9;color:#233044;border:1px solid #dce5ef}.danger{background:#fff0ef;color:var(--red)}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}.actions button{font-size:12px;padding:8px 11px}.table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{background:#f6f8fb;color:#566579}
+.metric small{display:block;color:var(--muted);margin-bottom:8px}
+.metric strong{font-size:19px;color:var(--main);display:block}
+.metric em{display:block;font-style:normal;font-size:11px;color:#526174;margin-top:6px}
+
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.span-2{grid-column:1/-1}
+label{font-size:12px;font-weight:bold;color:#526174}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d6e0e9;border-radius:9px;background:#fff;font:inherit;font-size:14px;min-width:0}
+textarea{min-height:70px;resize:vertical}
+
+button{font:inherit;cursor:pointer}
+.primary,.secondary,.danger,.ghost{border:0;border-radius:9px;padding:11px 15px;font-weight:bold}
+.primary{background:var(--blue);color:#fff}
+.secondary{background:#e8eef5;color:#33465c}
+.ghost{background:#f1f5f9;color:#233044;border:1px solid #dce5ef}
+.danger{background:#fff0ef;color:var(--red)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.actions button{font-size:12px;padding:8px 11px}
+
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#f6f8fb;color:#566579}
 td .secondary,td .danger,td .ghost{padding:5px 9px;font-size:11.5px}
-.empty{text-align:center;color:var(--muted);padding:22px}.note{font-size:12px;color:var(--muted);line-height:1.8}.good{color:var(--green);font-weight:bold}.bad{color:var(--red);font-weight:bold}.warn-txt{color:var(--amber);font-weight:bold}
+
+.empty{text-align:center;color:var(--muted);padding:22px}
+.note{font-size:12px;color:var(--muted);line-height:1.8}
+.good{color:var(--green);font-weight:bold}
+.bad{color:var(--red);font-weight:bold}
+
 .dmy-group{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:6px;direction:ltr}
 .dmy-group input{text-align:center;padding:10px 6px;font-size:13px}
-.split-box{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:12px}.split-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.split-rows{display:flex;flex-direction:column;gap:8px}.split-row{display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(110px,1fr) auto;gap:8px;align-items:center}
-.split-summary{margin-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:#475569}
+
 .live-box{background:#f0f7ff;border:1px solid #cfe3fa;border-radius:11px;padding:11px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;font-size:12px}
-.live-item span{display:block;color:#526174;margin-bottom:3px}.live-item strong{font-size:14px;color:var(--main)}
+.live-item span{display:block;color:#526174;margin-bottom:3px}
+.live-item strong{font-size:14px;color:var(--main)}
+
 .due-helper{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;margin-top:4px}
 .due-helper button{padding:5px 10px;font-size:11px}
+
 .filter-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end}
 .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:bold;background:#eef4fa;color:var(--main)}
 .badge-good{background:#dcfce7;color:#14532d}
-.badge-warn{background:#fef3c7;color:#78350f}
 .badge-bad{background:#fee2e2;color:#7f1d1d}
+
 .sub-block{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:12px}
 .sub-block-title{font-size:13.5px;font-weight:bold;color:var(--main);margin-bottom:10px}
 .follow-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px}
 .follow-stat{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px}
 .follow-stat span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
 .follow-stat strong{font-size:14px;color:var(--main)}
+
 .quick-box{background:#f8fafc;border:1px dashed #94a3b8;border-radius:11px;padding:12px;margin-top:6px}
 .quick-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:bold;font-size:13px;color:var(--main)}
-.party-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.party-switch button{padding:10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#233044;font-weight:bold}
-.party-switch button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#102b46;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:120;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none}
-footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 
 .print-sheet{display:none}
 @media print{
@@ -100,7 +132,6 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   header h1{font-size:18px}
   main{padding:10px}
   .card,.panel{padding:12px}
-  .split-row{grid-template-columns:1fr 1fr auto}
   .table-wrap{overflow-x:visible}
   table{min-width:0;border-collapse:separate;border-spacing:0 10px}
   thead{display:none}
@@ -117,7 +148,7 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   <div class="hdr-top">
     <div>
       <h1>النظام المالي للتحويلات 💼</h1>
-      <p>مزامنة سحابية مباشرة بين الشركاء • سندات تلقائية من العمليات</p>
+      <p>مزامنة سحابية مباشرة • سندات تلقائية من العمليات</p>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <div class="sync-pill syncing" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">جاري الاتصال...</span></div>
@@ -137,7 +168,7 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   <button type="button" data-page="sales" data-group="ops">المبيعات</button>
   <button type="button" data-page="collections" data-group="ops">التحصيلات</button>
   <button type="button" data-page="accounts" data-group="mgmt">المحاسبة والتقارير</button>
-  <button type="button" data-page="parties" data-group="mgmt">الأطراف (المساهمون والمستفيدون)</button>
+  <button type="button" data-page="clients" data-group="mgmt">المستفيدون</button>
   <button type="button" data-page="backup" data-group="mgmt">الإعدادات والنسخ</button>
 </nav>
 
@@ -161,16 +192,6 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
       <div class="field"><label>المبلغ المدفوع بالدينار الكويتي</label><input type="number" name="kwd" id="batchKwd" min="0.001" step="0.001" required></div>
       <div class="field"><label>المبلغ المستلم بالجنيه المصري</label><input type="number" name="egp" id="batchEgp" min="1" step="0.01" required></div>
       <div class="field span-2"><div class="live-box" id="batchCostHelper"></div></div>
-      <div class="field span-2">
-        <div class="split-box">
-          <div class="split-head">
-            <label style="margin:0">مساهمات الشركاء في الدفعة (د.ك)</label>
-            <button type="button" class="ghost" id="batchAddRow" style="padding:6px 10px;font-size:12px">+ إضافة مساهم</button>
-          </div>
-          <div class="split-rows" id="batchContributors"></div>
-          <div class="split-summary" id="batchSplitSummary"></div>
-        </div>
-      </div>
       <div class="field span-2"><label>ملاحظات</label><input name="notes" id="batchNotes"></div>
       <div class="actions span-2">
         <button class="primary" type="submit" id="batchSubmitBtn">حفظ الدفعة</button>
@@ -216,16 +237,6 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
       <div class="field span-2"><div class="live-box" id="salePricingHelper"></div></div>
       <div class="field"><label>طريقة الصرف</label><select name="method" id="saleMethod"><option>كاش</option><option>محفظة إلكترونية</option><option>حساب بنكي</option><option>أكثر من طريقة</option></select></div>
       <div class="field"><label>تفاصيل الصرف</label><textarea name="payout" id="salePayout" placeholder="مثال: 10,000 كاش و25,000 محفظة"></textarea></div>
-      <div class="field span-2">
-        <div class="split-box">
-          <div class="split-head">
-            <label style="margin:0">المساهمون في تمويل الطلب (د.ك)</label>
-            <button type="button" class="ghost" id="saleAddRow" style="padding:6px 10px;font-size:12px">+ إضافة مساهم</button>
-          </div>
-          <div class="split-rows" id="saleParticipants"></div>
-          <div class="split-summary" id="saleSplitSummary"></div>
-        </div>
-      </div>
       <div class="field span-2"><label>ملاحظات</label><input name="notes" id="saleNotes"></div>
       <div class="actions span-2">
         <button class="primary" type="submit" id="saleSubmitBtn">حفظ الطلب</button>
@@ -244,7 +255,6 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
       <div class="field"><label>تاريخ التحصيل (يوم / شهر / سنة)</label><div class="dmy-group" data-dmy="collectionDate" data-req="1"></div></div>
       <div class="field"><label>الطلب</label><select name="saleId" id="collectionSale" required></select><div class="due-helper" id="collectionDueHelper"><span>اختر طلبًا لعرض المتبقي</span></div></div>
       <div class="field"><label>المبلغ المحصل بالدينار</label><input type="number" name="amount" id="collectionAmount" min="0.001" step="0.001" required></div>
-      <div class="field"><label>اسم المساهم الذي سجل التحصيل</label><select name="enteredBy" id="collectionPartner"></select></div>
       <div class="field"><label>ملاحظات</label><input name="notes" id="collectionNotes"></div>
       <div class="actions span-2">
         <button class="primary" type="submit" id="collectionSubmitBtn">حفظ التحصيل</button>
@@ -267,12 +277,7 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
         <option value="batches_report">📥 تقرير المشتريات والأرباح</option>
         <option value="client_sales_report">👤 تقرير مبيعات المستفيد</option>
       </select></div>
-      <div class="field"><label>جهة الطرف</label><select id="fltPartyRole">
-        <option value="all">كل الأطراف</option>
-        <option value="client">مستفيد</option>
-        <option value="partner">مساهم</option>
-      </select></div>
-      <div class="field"><label>اختيار الطرف</label><select id="fltPartyId"><option value="">الكل</option></select></div>
+      <div class="field"><label>المستفيد</label><select id="fltClientId"><option value="">كل المستفيدين</option></select></div>
     </div>
     <div class="actions">
       <button type="button" class="ghost" id="shareUnifiedBtn">مشاركة (واتساب / نسخ)</button>
@@ -283,49 +288,24 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   <div class="panel" id="unifiedResultPanel"></div>
 </section>
 
-<section id="parties" class="page">
-  <h2>الأطراف (المساهمون والمستفيدون)</h2>
-  <div class="party-switch">
-    <button type="button" class="active" data-party-tab="partners">المساهمون</button>
-    <button type="button" data-party-tab="clients">المستفيدون</button>
+<section id="clients" class="page">
+  <h2>المستفيدون</h2>
+  <div class="panel">
+    <h3 id="clientFormTitle">إضافة مستفيد</h3>
+    <form id="clientForm">
+      <div class="field"><label>اسم المستفيد</label><input name="name" id="clientName" required></div>
+      <div class="field"><label>رقم الهاتف — لا يتكرر</label><input name="phone" id="clientPhone" required></div>
+      <div class="field"><label>ملاحظات</label><input name="notes" id="clientNotes"></div>
+      <div class="actions span-2">
+        <button class="primary" type="submit" id="clientSubmitBtn">حفظ المستفيد</button>
+        <button type="button" class="secondary" id="clientCancelEdit" style="display:none">إلغاء التعديل</button>
+      </div>
+    </form>
   </div>
-
-  <div id="partyPartnersView">
-    <div class="panel">
-      <h3 id="partnerFormTitle">إضافة مساهم</h3>
-      <form id="partnerForm">
-        <div class="field"><label>اسم المساهم</label><input name="name" id="partnerName" required></div>
-        <div class="field"><label>رقم الهاتف</label><input name="phone" id="partnerPhone"></div>
-        <div class="actions span-2">
-          <button class="primary" type="submit" id="partnerSubmitBtn">حفظ المساهم</button>
-          <button type="button" class="secondary" id="partnerCancelEdit" style="display:none">إلغاء التعديل</button>
-        </div>
-      </form>
-    </div>
-    <div class="panel">
-      <h3>المساهمون المسجلون</h3>
-      <div class="table-wrap" id="partnerTable"></div>
-    </div>
-  </div>
-
-  <div id="partyClientsView" style="display:none">
-    <div class="panel">
-      <h3 id="clientFormTitle">إضافة مستفيد</h3>
-      <form id="clientForm">
-        <div class="field"><label>اسم المستفيد</label><input name="name" id="clientName" required></div>
-        <div class="field"><label>رقم الهاتف — لا يتكرر</label><input name="phone" id="clientPhone" required></div>
-        <div class="field"><label>ملاحظات</label><input name="notes" id="clientNotes"></div>
-        <div class="actions span-2">
-          <button class="primary" type="submit" id="clientSubmitBtn">حفظ المستفيد</button>
-          <button type="button" class="secondary" id="clientCancelEdit" style="display:none">إلغاء التعديل</button>
-        </div>
-      </form>
-    </div>
-    <div class="panel">
-      <h3>المستفيدون المسجلون</h3>
-      <div class="field" style="margin-bottom:12px"><label>بحث سريع بالاسم أو رقم الهاتف</label><input type="search" id="clientSearch" placeholder="اكتب اسم المستفيد أو رقم الهاتف..."></div>
-      <div class="table-wrap" id="clientTable"></div>
-    </div>
+  <div class="panel">
+    <h3>المستفيدون المسجلون</h3>
+    <div class="field" style="margin-bottom:12px"><label>بحث سريع بالاسم أو رقم الهاتف</label><input type="search" id="clientSearch" placeholder="اكتب اسم المستفيد أو رقم الهاتف..."></div>
+    <div class="table-wrap" id="clientTable"></div>
   </div>
 </section>
 
@@ -370,7 +350,7 @@ footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}hr{border:0;b
   <div class="body-text" id="printBody"></div>
   <div class="print-signatures">
     <div class="sig-box"><strong>إعداد / المحاسبة</strong><div class="sig-line">التوقيع والختم</div></div>
-    <div class="sig-box"><strong>الطرف المعني (مستفيد / شريك)</strong><div class="sig-line">الاسم والتوقيع / الإقرار</div></div>
+    <div class="sig-box"><strong>الطرف المعني (مستفيد)</strong><div class="sig-line">الاسم والتوقيع / الإقرار</div></div>
     <div class="sig-box"><strong>اعتماد الإدارة</strong><div class="sig-line">التوقيع والتاريخ</div></div>
   </div>
   <div class="print-footer">مستند صادر من النظام المالي للتحويلات</div>
@@ -386,6 +366,7 @@ const CLOUD_TABLE="app_state";
 const CLOUD_ROW_ID="main";
 const EPS=0.0005;
 const KEY="transfer_shop_v3";
+
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const num=v=>Number(v)||0;
 const money=v=>num(v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3});
@@ -393,49 +374,75 @@ const egp=v=>num(v).toLocaleString("en-US",{maximumFractionDigits:2});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const el=id=>document.getElementById(id);
 
+/* --- دوال التاريخ (3 حقول: يوم / شهر / سنة) --- */
 function buildDMYInputs(){
   document.querySelectorAll(".dmy-group").forEach(g=>{
-    let req=g.dataset.req==="1"?" required":"";
+    const req=g.dataset.req==="1"?" required":"";
     g.innerHTML=`<input type="number" class="dmy-d" min="1" max="31" placeholder="يوم"${req}><input type="number" class="dmy-m" min="1" max="12" placeholder="شهر"${req}><input type="number" class="dmy-y" min="2000" max="2099" placeholder="سنة"${req}>`;
   });
 }
+const pad2=n=>String(n).padStart(2,"0");
+const ymdFromDate=dt=>`${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`;
+const todayStr=()=>ymdFromDate(new Date());
 
-function pad2(n){return String(n).padStart(2,"0")}
-function ymdFromDate(dt){return`${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`}
-function todayStr(){return ymdFromDate(new Date())}
-function isValidYMD(y,m,d){y=Number(y);m=Number(m);d=Number(d);if(!Number.isInteger(y)||!Number.isInteger(m)||!Number.isInteger(d)||y<1900||y>2100||m<1||m>12||d<1||d>31)return false;let dt=new Date(y,m-1,d);return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d}
-function parseYMD(isoStr){let p=String(isoStr||"").split("-");if(p.length!==3)return null;let y=Number(p[0]),m=Number(p[1]),d=Number(p[2]);return isValidYMD(y,m,d)?new Date(y,m-1,d):null}
-function addOneMonthYMD(isoStr){let dt=parseYMD(isoStr)||new Date(),y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate();let lastDay=new Date(y,m+1,0).getDate();return ymdFromDate(new Date(y,m,Math.min(d,lastDay)))}
-function daysBetweenYMD(fromIso,toIso){let a=parseYMD(fromIso),b=parseYMD(toIso);if(!a||!b)return 0;return Math.floor((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000)}
+function isValidYMD(y,m,d){
+  [y,m,d]=[Number(y),Number(m),Number(d)];
+  if(!Number.isInteger(y)||!Number.isInteger(m)||!Number.isInteger(d)||y<1900||y>2100||m<1||m>12||d<1||d>31)return false;
+  const dt=new Date(y,m-1,d);
+  return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d;
+}
+function parseYMD(iso){
+  const [y,m,d]=String(iso||"").split("-").map(Number);
+  return isValidYMD(y,m,d)?new Date(y,m-1,d):null;
+}
+function addOneMonthYMD(iso){
+  const dt=parseYMD(iso)||new Date(),y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate();
+  const lastDay=new Date(y,m+1,0).getDate();
+  return ymdFromDate(new Date(y,m,Math.min(d,lastDay)));
+}
+function daysBetweenYMD(aIso,bIso){
+  const a=parseYMD(aIso),b=parseYMD(bIso);
+  if(!a||!b)return 0;
+  return Math.floor((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);
+}
 function readDMY(name,required=true){
-  let g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);
-  let dRaw=g.querySelector(".dmy-d").value.trim(),mRaw=g.querySelector(".dmy-m").value.trim(),yRaw=g.querySelector(".dmy-y").value.trim();
+  const g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);
+  const dRaw=g.querySelector(".dmy-d").value.trim(),mRaw=g.querySelector(".dmy-m").value.trim(),yRaw=g.querySelector(".dmy-y").value.trim();
   if(!required&&!dRaw&&!mRaw&&!yRaw)return"";
-  let d=Number(dRaw),m=Number(mRaw),y=Number(yRaw);
+  const d=Number(dRaw),m=Number(mRaw),y=Number(yRaw);
   if(!isValidYMD(y,m,d))throw Error("أدخل تاريخًا صحيحًا (يوم / شهر / سنة)");
   return`${String(y).padStart(4,"0")}-${pad2(m)}-${pad2(d)}`;
 }
-function setDMY(name,isoStr){
-  let g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);if(!g)return;
-  if(!isoStr){g.querySelectorAll("input").forEach(i=>i.value="");return}
-  let p=String(isoStr).split("-");let y=Number(p[0]),m=Number(p[1]),d=Number(p[2]);
-  if(!isValidYMD(y,m,d)){let t=todayStr().split("-");y=Number(t[0]);m=Number(t[1]);d=Number(t[2])}
+function setDMY(name,iso){
+  const g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);if(!g)return;
+  if(!iso){g.querySelectorAll("input").forEach(i=>i.value="");return}
+  let [y,m,d]=String(iso).split("-").map(Number);
+  if(!isValidYMD(y,m,d))[y,m,d]=todayStr().split("-").map(Number);
   g.querySelector(".dmy-d").value=d;g.querySelector(".dmy-m").value=m;g.querySelector(".dmy-y").value=y;
 }
-function fmtDMY(isoStr){let p=String(isoStr||"").split("-");return p.length===3?`${p[2].padStart(2,"0")}/${p[1].padStart(2,"0")}/${p[0]}`:(isoStr||"—")}
-function isEmptyDMY(name){let g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);return g&&!g.querySelector(".dmy-d").value&&!g.querySelector(".dmy-m").value&&!g.querySelector(".dmy-y").value}
+function fmtDMY(iso){
+  const p=String(iso||"").split("-");
+  return p.length===3?`${p[2].padStart(2,"0")}/${p[1].padStart(2,"0")}/${p[0]}`:(iso||"—");
+}
+function isEmptyDMY(name){
+  const g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);
+  return g&&!g.querySelector(".dmy-d").value&&!g.querySelector(".dmy-m").value&&!g.querySelector(".dmy-y").value;
+}
 
+/* --- الحالة والمزامنة --- */
 let toastTimer=null;
-function showToast(msg){let t=el("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",3200)}
+function showToast(msg){
+  const t=el("toast");t.textContent=msg;t.style.display="block";
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",3200);
+}
 
-function fresh(){return{rev:0,updatedAt:0,partners:[],clients:[],batches:[],sales:[],collections:[],archived:[],prefs:{lastBatchId:"",lastCollectorId:"",lastSaleRate:""}}}
+const fresh=()=>({rev:0,updatedAt:0,clients:[],batches:[],sales:[],collections:[],archived:[],prefs:{lastBatchId:"",lastSaleRate:""}});
 function normalizeDb(raw){
-  let base=fresh();
+  const base=fresh();
   if(!raw||typeof raw!=="object")return base;
   return{
     ...base,...raw,
     rev:Number(raw.rev)||0,updatedAt:Number(raw.updatedAt)||0,
-    partners:Array.isArray(raw.partners)?raw.partners:[],
     clients:Array.isArray(raw.clients)?raw.clients:[],
     batches:Array.isArray(raw.batches)?raw.batches:[],
     sales:Array.isArray(raw.sales)?raw.sales:[],
@@ -446,16 +453,16 @@ function normalizeDb(raw){
 }
 
 let db=loadLocal();
-let editing={batches:null,sales:null,collections:null,partners:null,clients:null};
-let filters={from:"",to:"",scope:"sales_report",partyRole:"all",partyId:""};
-let dateRangeInitialized=false;
-let clientQuery="";
-let isApplyingRemote=false;
-let syncTimer=null;
+let editing={batches:null,sales:null,collections:null,clients:null};
+let filters={from:"",to:"",scope:"sales_report",clientId:""};
+let dateRangeInitialized=false,clientQuery="",isApplyingRemote=false,syncTimer=null;
 
 const sbClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:10}}}):null;
 
-function setSyncBadge(state,text){let pill=el("syncStatus"),txt=el("syncStatusText");if(pill&&txt){pill.className="sync-pill "+state;txt.textContent=text}}
+function setSyncBadge(state,text){
+  const pill=el("syncStatus"),txt=el("syncStatusText");
+  if(pill&&txt){pill.className="sync-pill "+state;txt.textContent=text}
+}
 function loadLocal(){try{return normalizeDb(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(_){return fresh()}}
 function writeLocalOnly(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(_){}}
 
@@ -488,21 +495,23 @@ async function pushToCloud(){
   }
 }
 
-function scheduleCloudPush(){if(isApplyingRemote)return;clearTimeout(syncTimer);setSyncBadge("syncing","بانتظار المزامنة...");syncTimer=setTimeout(()=>pushToCloud(),600)}
+function scheduleCloudPush(){
+  if(isApplyingRemote)return;
+  clearTimeout(syncTimer);
+  setSyncBadge("syncing","بانتظار المزامنة...");
+  syncTimer=setTimeout(()=>pushToCloud(),600);
+}
 
 function applyRemoteData(remoteRaw,sourceLabel="تحديث فوري"){
   if(!remoteRaw)return;
-  let remote=normalizeDb(remoteRaw);
-  let hasRealData=(remote.partners.length+remote.clients.length+remote.batches.length+remote.sales.length+remote.collections.length)>0;
-  let localHasData=(db.partners.length+db.clients.length+db.batches.length+db.sales.length+db.collections.length)>0;
-  if(!hasRealData&&remote.rev===0&&localHasData){pushToCloud();return}
-  let isNewer=(remote.rev>(Number(db.rev)||0))||(remote.rev===(Number(db.rev)||0)&&remote.updatedAt>(Number(db.updatedAt)||0));
+  const remote=normalizeDb(remoteRaw);
+  const hasReal=(remote.clients.length+remote.batches.length+remote.sales.length+remote.collections.length)>0;
+  const localHas=(db.clients.length+db.batches.length+db.sales.length+db.collections.length)>0;
+  if(!hasReal&&remote.rev===0&&localHas){pushToCloud();return}
+  const isNewer=(remote.rev>(Number(db.rev)||0))||(remote.rev===(Number(db.rev)||0)&&remote.updatedAt>(Number(db.updatedAt)||0));
   if(!isNewer){setSyncBadge("live","متصل سحابيًا • مزامن");return}
   isApplyingRemote=true;
-  db=remote;
-  writeLocalOnly();
-  syncDefaultDateRange(true);
-  renderAll();
+  db=remote;writeLocalOnly();syncDefaultDateRange(true);renderAll();
   isApplyingRemote=false;
   setSyncBadge("live","متصل سحابيًا • "+sourceLabel);
 }
@@ -516,9 +525,7 @@ async function pullFromCloud(showToastMsg=false){
     if(data?.data&&Object.keys(data.data).length){
       applyRemoteData(data.data,"محدث");
       if(showToastMsg)showToast("تم التحديث من السحابة");
-    }else{
-      await pushToCloud();
-    }
+    }else await pushToCloud();
   }catch(err){
     console.error(err);
     setSyncBadge("offline","تعذر الاتصال بالسحابة");
@@ -531,8 +538,7 @@ function initRealtimeSubscription(){
   try{
     sbClient.channel("app-state-realtime")
       .on("postgres_changes",{event:"*",schema:"public",table:CLOUD_TABLE,filter:`id=eq.${CLOUD_ROW_ID}`},payload=>{
-        const incoming=payload?.new?.data;
-        if(incoming)applyRemoteData(incoming,"تحديث فوري");
+        if(payload?.new?.data)applyRemoteData(payload.new.data,"تحديث فوري");
       })
       .subscribe(status=>{
         if(status==="SUBSCRIBED")setSyncBadge("live","متصل سحابيًا • مباشر");
@@ -543,25 +549,23 @@ function initRealtimeSubscription(){
 
 function save(syncCloud=true){writeLocalOnly();renderAll();if(syncCloud)scheduleCloudPush()}
 
+/* --- الحسابات المالية --- */
 const nameOf=(list,id)=>list.find(x=>x.id===id)?.name||"—";
-const resetEditing=()=>editing={batches:null,sales:null,collections:null,partners:null,clients:null};
+const resetEditing=()=>editing={batches:null,sales:null,collections:null,clients:null};
 const statCard=(label,value,sub="")=>`<div class="card metric"><small>${label}</small><strong>${value}</strong>${sub?`<em>${esc(sub)}</em>`:""}</div>`;
 
 function syncDefaultDateRange(force=false){
   if(force||!dateRangeInitialized){
-    let dates=[];
-    [...db.batches,...db.sales,...db.collections].forEach(x=>{if(x.date)dates.push(x.date)});
-    dates.sort();
+    const dates=[...db.batches,...db.sales,...db.collections].map(x=>x.date).filter(Boolean).sort();
     filters.from=dates[0]||todayStr();
     filters.to=todayStr();
-    setDMY("fltFrom",filters.from);
-    setDMY("fltTo",filters.to);
+    setDMY("fltFrom",filters.from);setDMY("fltTo",filters.to);
     dateRangeInitialized=true;
   }
 }
 
 function createClientRecord(name,phone,notes="",ignoreId=null){
-  let cleanName=String(name||"").trim(),cleanPhone=String(phone||"").trim();
+  const cleanName=String(name||"").trim(),cleanPhone=String(phone||"").trim();
   if(!cleanName)throw Error("أدخل اسم المستفيد");
   if(!cleanPhone)throw Error("أدخل رقم هاتف المستفيد");
   if(db.clients.some(c=>c.id!==ignoreId&&c.phone.trim()===cleanPhone))throw Error("رقم الهاتف مسجل بالفعل");
@@ -569,43 +573,32 @@ function createClientRecord(name,phone,notes="",ignoreId=null){
 }
 
 function upsert(arr,editId,payload){
-  if(editId){let i=arr.findIndex(x=>x.id===editId);if(i>-1)arr[i]=payload}
+  if(editId){const i=arr.findIndex(x=>x.id===editId);if(i>-1)arr[i]=payload}
   else arr.push(payload);
 }
 
 const batchRate=b=>b&&num(b.egp)>0?num(b.kwd)/num(b.egp)*1000:0;
 function avgCostRate(extraK=0,extraE=0,excludeId=null){
-  let list=excludeId?db.batches.filter(b=>b.id!==excludeId):db.batches;
-  let k=list.reduce((a,b)=>a+num(b.kwd),0)+extraK;
-  let e=list.reduce((a,b)=>a+num(b.egp),0)+extraE;
+  const list=excludeId?db.batches.filter(b=>b.id!==excludeId):db.batches;
+  const k=list.reduce((a,b)=>a+num(b.kwd),0)+extraK;
+  const e=list.reduce((a,b)=>a+num(b.egp),0)+extraE;
   return e>0?(k/e)*1000:0;
 }
-function saleValue(s){return typeof s.saleTotalKwd==="number"?num(s.saleTotalKwd):num(s.egp)/1000*num(s.saleRate)}
-function saleCost(s){if(typeof s.batchCostKwd==="number")return num(s.batchCostKwd);return num(s.egp)/1000*batchRate(db.batches.find(x=>x.id===s.batchId))}
-function saleProfit(s){return typeof s.profitKwd==="number"?num(s.profitKwd):saleValue(s)-saleCost(s)}
-function saleMargin(s){let v=saleValue(s);return v>0?(saleProfit(s)/v)*100:0}
-function saleDueDate(s){return s.dueDate||addOneMonthYMD(s.date)}
-function collected(id,ignoreColId=null){return db.collections.filter(c=>c.saleId===id&&c.id!==ignoreColId).reduce((a,c)=>a+num(c.amount),0)}
-function due(s,ignoreColId=null){return Math.max(0,saleValue(s)-collected(s.id,ignoreColId))}
-function batchSoldEgp(batchId,ignoreSaleId=null){return db.sales.filter(s=>s.batchId===batchId&&s.id!==ignoreSaleId).reduce((a,s)=>a+num(s.egp),0)}
-function batchRemainingEgp(batchId,ignoreSaleId=null){let b=db.batches.find(x=>x.id===batchId);if(!b)return 0;return Math.max(0,num(b.egp)-batchSoldEgp(batchId,ignoreSaleId))}
-function peopleTotal(a){return(a||[]).reduce((z,x)=>z+num(x.amount),0)}
-function shares(s){let t=peopleTotal(s.participants);return(s.participants||[]).map(p=>({...p,ratio:t?p.amount/t:0}))}
-function clientTotalSales(id){return db.sales.filter(s=>s.clientId===id).reduce((a,s)=>a+saleValue(s),0)}
-function clientTotalDue(id){return db.sales.filter(s=>s.clientId===id).reduce((a,s)=>a+due(s),0)}
-function clientTotalPaid(id){return Math.max(0,clientTotalSales(id)-clientTotalDue(id))}
-
-function partnerMetrics(partnerId){
-  let capital=0,funding=0,profit=0,receivable=0;
-  db.batches.forEach(b=>(b.contributors||[]).filter(x=>x.partnerId===partnerId).forEach(x=>capital+=num(x.amount)));
-  db.sales.forEach(s=>{
-    (s.participants||[]).filter(x=>x.partnerId===partnerId).forEach(x=>funding+=num(x.amount));
-    let part=shares(s).find(x=>x.partnerId===partnerId);
-    if(part){profit+=saleProfit(s)*part.ratio;receivable+=due(s)*part.ratio}
-  });
-  return{capital,funding,profit,receivable};
+const saleValue=s=>typeof s.saleTotalKwd==="number"?num(s.saleTotalKwd):num(s.egp)/1000*num(s.saleRate);
+const saleCost=s=>typeof s.batchCostKwd==="number"?num(s.batchCostKwd):num(s.egp)/1000*batchRate(db.batches.find(x=>x.id===s.batchId));
+const saleProfit=s=>typeof s.profitKwd==="number"?num(s.profitKwd):saleValue(s)-saleCost(s);
+const saleMargin=s=>{const v=saleValue(s);return v>0?(saleProfit(s)/v)*100:0};
+const saleDueDate=s=>s.dueDate||addOneMonthYMD(s.date);
+const collected=(id,ignoreColId=null)=>db.collections.filter(c=>c.saleId===id&&c.id!==ignoreColId).reduce((a,c)=>a+num(c.amount),0);
+const due=(s,ignoreColId=null)=>Math.max(0,saleValue(s)-collected(s.id,ignoreColId));
+const batchSoldEgp=(batchId,ignoreSaleId=null)=>db.sales.filter(s=>s.batchId===batchId&&s.id!==ignoreSaleId).reduce((a,s)=>a+num(s.egp),0);
+function batchRemainingEgp(batchId,ignoreSaleId=null){
+  const b=db.batches.find(x=>x.id===batchId);
+  return b?Math.max(0,num(b.egp)-batchSoldEgp(batchId,ignoreSaleId)):0;
 }
+const clientTotalDue=id=>db.sales.filter(s=>s.clientId===id).reduce((a,s)=>a+due(s),0);
 
+/* --- المساعدات الحية --- */
 function table(h,rows,emptyMsg="لا توجد بيانات مطابقة للفلتر الحالي"){
   if(!rows.length)return`<div class="empty">${esc(emptyMsg)}</div>`;
   return'<table><thead><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(cells=>'<tr>'+cells.map((c,i)=>`<td data-label="${esc(h[i]||"")}">${c}</td>`).join("")+'</tr>').join("")+'</tbody></table>';
@@ -614,146 +607,78 @@ const options=(a,p,selected="")=>'<option value="">'+esc(p)+'</option>'+a.map(x=
 const liveBox=items=>items.map(([label,value,cls])=>`<div class="live-item"><span>${label}</span><strong${cls?` class="${cls}"`:""}>${value}</strong></div>`).join("");
 
 function initDefaultDates(){
-  ["batchDate","collectionDate"].forEach(name=>{if(isEmptyDMY(name))setDMY(name,todayStr())});
-  if(isEmptyDMY("saleDate")){let t=todayStr();setDMY("saleDate",t);setDMY("saleDueDate",addOneMonthYMD(t))}
+  ["batchDate","collectionDate"].forEach(n=>{if(isEmptyDMY(n))setDMY(n,todayStr())});
+  if(isEmptyDMY("saleDate")){const t=todayStr();setDMY("saleDate",t);setDMY("saleDueDate",addOneMonthYMD(t))}
 }
-
-function syncSaleDueDateFromSaleDate(){if(editing.sales)return;try{setDMY("saleDueDate",addOneMonthYMD(readDMY("saleDate",true)))}catch(_){}}
-
-const partnerOptionsHtml=(selectedId="")=>'<option value="">اختر المساهم</option>'+db.partners.map(p=>`<option value="${p.id}"${p.id===selectedId?" selected":""}>${esc(p.name)}</option>`).join("");
-
-function addSplitRow(containerId,summaryId,targetInputId,rowData={}){
-  let wrap=el(containerId),div=document.createElement("div");
-  div.className="split-row";
-  div.innerHTML=`<select class="sp-partner">${partnerOptionsHtml(rowData.partnerId||"")}</select><input type="number" class="sp-amount" min="0.001" step="0.001" placeholder="المبلغ د.ك" value="${rowData.amount??""}"><button type="button" class="danger sp-remove">✕</button>`;
-  div.querySelector(".sp-partner").addEventListener("change",()=>updateSplitSummary(containerId,summaryId,targetInputId));
-  div.querySelector(".sp-amount").addEventListener("input",()=>updateSplitSummary(containerId,summaryId,targetInputId));
-  div.querySelector(".sp-remove").addEventListener("click",()=>{
-    if(wrap.children.length>1)div.remove();
-    else{div.querySelector(".sp-partner").value="";div.querySelector(".sp-amount").value=""}
-    updateSplitSummary(containerId,summaryId,targetInputId);
-  });
-  wrap.appendChild(div);
-  updateSplitSummary(containerId,summaryId,targetInputId);
-}
-
-function resetSplitRows(containerId,summaryId,targetInputId,rows=[]){
-  el(containerId).innerHTML="";
-  (rows.length?rows:[{partnerId:db.partners[0]?.id||"",amount:""}]).forEach(r=>addSplitRow(containerId,summaryId,targetInputId,r));
-}
-
-function readSplitRows(containerId){
-  let rows=[...el(containerId).querySelectorAll(".split-row")],parsed=[];
-  for(let r of rows){
-    let partnerId=r.querySelector(".sp-partner").value,amount=num(r.querySelector(".sp-amount").value);
-    if(!partnerId&&!amount)continue;
-    if(!partnerId)throw Error("اختر اسم المساهم في جميع صفوف المساهمة");
-    if(amount<=0)throw Error("أدخل مبلغًا صحيحًا أكبر من صفر لكل مساهم");
-    let p=db.partners.find(x=>x.id===partnerId);
-    if(!p)throw Error("المساهم المختار غير موجود");
-    parsed.push({partnerId:p.id,name:p.name,amount});
-  }
-  return parsed;
-}
-
-function currentSplitSum(containerId){return[...el(containerId).querySelectorAll(".split-row")].reduce((a,r)=>a+num(r.querySelector(".sp-amount").value),0)}
-function getSaleTargetKwd(){let e=num(el("saleEgp")?.value),r=num(el("saleRate")?.value);return e>0&&r>0?(e/1000)*r:0}
-
-function updateSplitSummary(containerId,summaryId,targetInputId){
-  let sum=currentSplitSum(containerId);
-  let target=containerId==="saleParticipants"?getSaleTargetKwd():(targetInputId?num(el(targetInputId)?.value):0);
-  let label=containerId==="saleParticipants"?"قيمة الطلب":"الإجمالي المستهدف";
-  let elSum=el(summaryId);if(!elSum)return;
-  if(target>0){
-    let diff=target-sum;
-    let status=Math.abs(diff)<EPS?'<span class="good">متطابق</span>':diff>0?`متبقي <b>${money(diff)}</b> د.ك`:`<span class="bad">زيادة ${money(Math.abs(diff))} د.ك</span>`;
-    elSum.innerHTML=`<span>مجموع المساهمات: <b>${money(sum)}</b> د.ك</span><span>${label}: <b>${money(target)}</b> د.ك (${status})</span>`;
-  }else{
-    elSum.innerHTML=`<span>مجموع المساهمات: <b>${money(sum)}</b> د.ك</span><span>أدخل المبلغ لمقارنة التوزيع</span>`;
-  }
+function syncSaleDueDateFromSaleDate(){
+  if(editing.sales)return;
+  try{setDMY("saleDueDate",addOneMonthYMD(readDMY("saleDate",true)))}catch(_){}
 }
 
 function renderBatchCostHelper(){
-  let kwdAmt=num(el("batchKwd")?.value),egpAmt=num(el("batchEgp")?.value);
-  let rate=egpAmt>0?(kwdAmt/egpAmt)*1000:0;
-  let nextAvg=avgCostRate(kwdAmt,egpAmt,editing.batches);
+  const kwdAmt=num(el("batchKwd")?.value),egpAmt=num(el("batchEgp")?.value);
+  const rate=egpAmt>0?(kwdAmt/egpAmt)*1000:0;
+  const nextAvg=avgCostRate(kwdAmt,egpAmt,editing.batches);
   el("batchCostHelper").innerHTML=liveBox([
     ["تكلفة الدفعة / 1000",egpAmt>0?money(rate)+" د.ك":"—"],
     ["متوسط التكلفة العام بعد الإضافة",(kwdAmt||egpAmt)?money(nextAvg)+" د.ك":"—"]
   ]);
-  updateSplitSummary("batchContributors","batchSplitSummary","batchKwd");
 }
 
 function renderSalePricingHelper(){
-  let b=db.batches.find(x=>x.id===el("saleBatch").value);
-  let bRate=b?batchRate(b):0;
-  let remEgp=b?batchRemainingEgp(b.id,editing.sales):0;
-  let egpAmt=num(el("saleEgp").value),rate=num(el("saleRate").value);
-  let afterRem=remEgp-egpAmt;
-  let estVal=egpAmt/1000*rate,estCost=egpAmt/1000*bRate,estProfit=estVal-estCost;
-  let margin=estVal>0?(estProfit/estVal)*100:0;
-  let hasVals=egpAmt>0&&rate>0;
-  let remAfterText=!b?"—":afterRem<0?`تجاوز (${egp(Math.abs(afterRem))} ج.م)`:egp(afterRem)+" ج.م";
-  let remAfterCls=!b?"":afterRem<0?"bad":"good";
+  const b=db.batches.find(x=>x.id===el("saleBatch").value);
+  const bRate=b?batchRate(b):0;
+  const remEgp=b?batchRemainingEgp(b.id,editing.sales):0;
+  const egpAmt=num(el("saleEgp").value),rate=num(el("saleRate").value);
+  const afterRem=remEgp-egpAmt;
+  const estVal=egpAmt/1000*rate,estCost=egpAmt/1000*bRate,estProfit=estVal-estCost;
+  const margin=estVal>0?(estProfit/estVal)*100:0;
+  const hasVals=egpAmt>0&&rate>0;
+  const remAfterText=!b?"—":afterRem<0?`تجاوز (${egp(Math.abs(afterRem))} ج.م)`:egp(afterRem)+" ج.م";
+  const remAfterCls=!b?"":afterRem<0?"bad":"good";
   el("salePricingHelper").innerHTML=liveBox([
     ["المتبقي الحالي في الدفعة",b?egp(remEgp)+" ج.م":"—",b?(remEgp>0?"good":"bad"):""],
     ["المتبقي بعد الطلب الحالي",remAfterText,remAfterCls],
     ["تكلفة الطلب / البيع",hasVals?money(estCost)+" / "+money(estVal)+" د.ك":"—"],
     ["ربح البيعة وهامشها",hasVals?money(estProfit)+" د.ك ("+margin.toFixed(1)+"%)":"—",hasVals?(estProfit>=0?"good":"bad"):""]
   ]);
-  updateSplitSummary("saleParticipants","saleSplitSummary",null);
 }
 
 function renderCollectionDueHelper(){
-  let s=db.sales.find(x=>x.id===el("collectionSale").value),box=el("collectionDueHelper");
+  const s=db.sales.find(x=>x.id===el("collectionSale").value),box=el("collectionDueHelper");
   if(!s){box.innerHTML='<span>اختر طلبًا لعرض المتبقي</span>';return}
-  let total=saleValue(s),rem=due(s,editing.collections),paidAmt=Math.max(0,total-rem);
-  let entered=num(el("collectionAmount")?.value);
-  let afterRem=rem-entered;
-  let remAfterHtml=afterRem<-0.0001
+  const total=saleValue(s),rem=due(s,editing.collections),paidAmt=Math.max(0,total-rem);
+  const entered=num(el("collectionAmount")?.value),afterRem=rem-entered;
+  const remAfterHtml=afterRem<-0.0001
     ?`<span class="bad">يتجاوز المتبقي (${money(Math.abs(afterRem))} زيادة)</span>`
     :`<b class="${Math.abs(afterRem)<EPS?'good':''}">${money(Math.max(0,afterRem))}</b> د.ك`;
   box.innerHTML=`<span>الإجمالي: <b>${money(total)}</b> | المحصّل: <b>${money(paidAmt)}</b> | المتبقي الحالي: <b>${money(rem)}</b> | الفاضل بعد التحصيل: ${remAfterHtml}</span><button type="button" class="ghost" id="fillFullDueBtn">تحصيل كامل المتبقي</button>`;
   el("fillFullDueBtn")?.addEventListener("click",()=>{el("collectionAmount").value=rem.toFixed(3);renderCollectionDueHelper()});
 }
 
-function populateFilterPartySelect(){
-  let role=filters.partyRole||"all",sel=el("fltPartyId");
-  if(!sel)return;
-  if(role==="client")sel.innerHTML=options(db.clients,"كل المستفيدين",filters.partyId);
-  else if(role==="partner")sel.innerHTML=options(db.partners,"كل المساهمين",filters.partyId);
-  else{
-    let combined=[...db.clients.map(c=>({id:"client:"+c.id,name:"مستفيد: "+c.name})),...db.partners.map(p=>({id:"partner:"+p.id,name:"مساهم: "+p.name}))];
-    let cur=filters.partyId||"";
-    sel.innerHTML='<option value="">كل الأطراف</option>'+combined.map(x=>`<option value="${esc(x.id)}"${x.id===cur?" selected":""}>${esc(x.name)}</option>`).join("");
-  }
-}
-
 function renderSelects(forceClientId=null){
-  let prevClient=forceClientId||el("saleClient").value||"";
-  let prevBatch=el("saleBatch").value||db.prefs.lastBatchId||"";
-  let prevSale=el("collectionSale").value||"";
-  let prevCollector=el("collectionPartner").value||db.prefs.lastCollectorId||"";
-  let clientsList=db.clients.filter(x=>x.status!=="BLOCK"||(editing.sales&&db.sales.find(s=>s.id===editing.sales)?.clientId===x.id));
+  const prevClient=forceClientId||el("saleClient").value||"";
+  const prevBatch=el("saleBatch").value||db.prefs.lastBatchId||"";
+  const prevSale=el("collectionSale").value||"";
+  const clientsList=db.clients.filter(x=>x.status!=="BLOCK"||(editing.sales&&db.sales.find(s=>s.id===editing.sales)?.clientId===x.id));
   el("saleClient").innerHTML=options(clientsList,"اختر المستفيد",prevClient);
   el("saleBatch").innerHTML='<option value="">اختر الدفعة</option>'+db.batches.map(b=>{
-    let rem=batchRemainingEgp(b.id,editing.sales);
+    const rem=batchRemainingEgp(b.id,editing.sales);
     return`<option value="${b.id}"${b.id===prevBatch?" selected":""}>${esc(fmtDMY(b.date))} — فاضل ${egp(rem)} ج.م (من ${egp(b.egp)} / ${money(b.kwd)} د.ك)</option>`;
   }).join("");
-  let saleOpts=db.sales.filter(s=>due(s,editing.collections)>EPS||s.id===editing.collections);
+  const saleOpts=db.sales.filter(s=>due(s,editing.collections)>EPS||s.id===editing.collections);
   el("collectionSale").innerHTML='<option value="">اختر الطلب</option>'+saleOpts.map(s=>`<option value="${s.id}"${s.id===prevSale?" selected":""}>${esc(nameOf(db.clients,s.clientId))} — ${egp(s.egp)} ج.م — متبقي ${money(due(s,editing.collections))} د.ك</option>`).join("");
-  el("collectionPartner").innerHTML=options(db.partners,"اختر المساهم",prevCollector);
-  populateFilterPartySelect();
+  if(el("fltClientId"))el("fltClientId").innerHTML=options(db.clients,"كل المستفيدين",filters.clientId);
   if(!el("saleRate").value&&db.prefs.lastSaleRate&&!editing.sales)el("saleRate").value=db.prefs.lastSaleRate;
-  ["batchContributors","saleParticipants"].forEach(id=>{el(id)?.querySelectorAll(".sp-partner").forEach(sel=>{let cur=sel.value;sel.innerHTML=partnerOptionsHtml(cur)})});
   renderBatchCostHelper();renderSalePricingHelper();renderCollectionDueHelper();
 }
 
+/* --- العرض والجداول --- */
 function renderDashboard(){
-  let purchases=db.batches.reduce((a,b)=>a+num(b.kwd),0),avgCost=avgCostRate();
-  let stock=db.batches.reduce((a,b)=>a+batchRemainingEgp(b.id),0);
-  let sales=db.sales.reduce((a,s)=>a+saleValue(s),0),profit=db.sales.reduce((a,s)=>a+saleProfit(s),0);
-  let receivable=db.sales.reduce((a,s)=>a+due(s),0),paid=db.collections.reduce((a,c)=>a+num(c.amount),0);
+  const purchases=db.batches.reduce((a,b)=>a+num(b.kwd),0),avgCost=avgCostRate();
+  const stock=db.batches.reduce((a,b)=>a+batchRemainingEgp(b.id),0);
+  const sales=db.sales.reduce((a,s)=>a+saleValue(s),0),profit=db.sales.reduce((a,s)=>a+saleProfit(s),0);
+  const receivable=db.sales.reduce((a,s)=>a+due(s),0),paid=db.collections.reduce((a,c)=>a+num(c.amount),0);
   el("dashboard").innerHTML=[
     statCard("رصيد مصر الدفتري",egp(stock)+" ج.م"),
     statCard("عند المستفيدين",money(receivable)+" د.ك"),
@@ -763,69 +688,54 @@ function renderDashboard(){
     statCard("الأرباح المحسوبة",money(profit)+" د.ك")
   ].join("");
 
-  let latest=[
+  const latest=[
     ...db.sales.map(x=>({date:x.date,label:"طلب بيع — "+nameOf(db.clients,x.clientId),value:money(saleValue(x))+" د.ك"})),
     ...db.batches.map(x=>({date:x.date,label:"دفعة شراء",value:money(x.kwd)+" د.ك"})),
     ...db.collections.map(x=>({date:x.date,label:"تحصيل",value:money(x.amount)+" د.ك"}))
   ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
   el("latest").innerHTML=table(["التاريخ","العملية","المبلغ"],latest.map(x=>[esc(fmtDMY(x.date)),esc(x.label),x.value]));
 
-  let recentPayments=[...db.collections].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(c=>{
-    let s=db.sales.find(x=>x.id===c.saleId);
-    return [esc(fmtDMY(c.date)),esc(nameOf(db.clients,s?.clientId)),money(c.amount)+" د.ك",esc(nameOf(db.partners,c.enteredBy)),esc(c.notes||"—")];
+  const recentPayments=[...db.collections].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(c=>{
+    const s=db.sales.find(x=>x.id===c.saleId);
+    return [esc(fmtDMY(c.date)),esc(nameOf(db.clients,s?.clientId)),money(c.amount)+" د.ك",esc(c.notes||"—")];
   });
-  el("homePayments").innerHTML=table(["التاريخ","المستفيد","المبلغ","سجل التحصيل","ملاحظات"],recentPayments);
+  el("homePayments").innerHTML=table(["التاريخ","المستفيد","المبلغ","ملاحظات"],recentPayments);
 }
 
 const rowActions=(type,id,extra="")=>`${extra}<button type="button" class="secondary" data-action="edit" data-type="${type}" data-id="${id}">تعديل</button> <button type="button" class="danger" data-action="del" data-type="${type}" data-id="${id}">أرشفة</button>`;
 
 function renderBatches(){
-  el("batchTable").innerHTML=table(["التاريخ","المشتريات د.ك","المستلم ج.م","تكلفة/1000","المتبقي ج.م","نسبة المباع","المساهمون","إجراء"],db.batches.map(b=>{
-    let sold=batchSoldEgp(b.id),rem=Math.max(0,num(b.egp)-sold);
-    let soldPct=num(b.egp)>0?(sold/num(b.egp))*100:0;
-    let names=(b.contributors||[]).map(p=>esc(p.name)+" ("+money(p.amount)+")").join("<br>")||"—";
-    return [esc(fmtDMY(b.date)),money(b.kwd),egp(b.egp),money(batchRate(b)),`<b>${egp(rem)} ج.م</b>`,soldPct.toFixed(1)+"%",names,rowActions("batches",b.id)];
+  el("batchTable").innerHTML=table(["التاريخ","المشتريات د.ك","المستلم ج.م","تكلفة/1000","المتبقي ج.م","نسبة المباع","ملاحظات","إجراء"],db.batches.map(b=>{
+    const sold=batchSoldEgp(b.id),rem=Math.max(0,num(b.egp)-sold);
+    const soldPct=num(b.egp)>0?(sold/num(b.egp))*100:0;
+    return [esc(fmtDMY(b.date)),money(b.kwd),egp(b.egp),money(batchRate(b)),`<b>${egp(rem)} ج.م</b>`,soldPct.toFixed(1)+"%",esc(b.notes||"—"),rowActions("batches",b.id)];
   }));
 }
 
 function renderSales(){
-  let now=todayStr();
+  const now=todayStr();
   el("salesTable").innerHTML=table(["التاريخ","الاستحقاق","المستفيد","المبلغ ج.م","البيع/1000","البيع د.ك","ربح البيعة","المتبقي د.ك","النوع","إجراء"],db.sales.map(s=>{
-    let pr=saleProfit(s),mg=saleMargin(s),rem=due(s),dDate=saleDueDate(s);
-    let overdueDays=rem>EPS&&dDate<now?daysBetweenYMD(dDate,now):0;
-    let dueCell=overdueDays>0?`<span class="bad">${esc(fmtDMY(dDate))} (${overdueDays}ي)</span>`:esc(fmtDMY(dDate));
+    const pr=saleProfit(s),mg=saleMargin(s),rem=due(s),dDate=saleDueDate(s);
+    const overdueDays=rem>EPS&&dDate<now?daysBetweenYMD(dDate,now):0;
+    const dueCell=overdueDays>0?`<span class="bad">${esc(fmtDMY(dDate))} (${overdueDays}ي)</span>`:esc(fmtDMY(dDate));
     return [esc(fmtDMY(s.date)),dueCell,esc(nameOf(db.clients,s.clientId)),egp(s.egp),money(s.saleRate),money(saleValue(s)),`<span class="${pr>=0?'good':'bad'}">${money(pr)} (${mg.toFixed(1)}%)</span>`,money(rem),s.terms==="deferred"?"آجل":"نقدي",rowActions("sales",s.id)];
   }));
 }
 
 function renderCollections(){
-  el("collectionTable").innerHTML=table(["التاريخ","المستفيد","المبلغ","سجل التحصيل","ملاحظات","إجراء"],db.collections.map(c=>{
-    let s=db.sales.find(x=>x.id===c.saleId);
+  el("collectionTable").innerHTML=table(["التاريخ","المستفيد","المبلغ","ملاحظات","إجراء"],db.collections.map(c=>{
+    const s=db.sales.find(x=>x.id===c.saleId);
     const slipBtn=`<button type="button" class="ghost" data-action="print-receipt" data-type="collections" data-id="${c.id}">🖨️ سند</button> `;
-    return [esc(fmtDMY(c.date)),esc(nameOf(db.clients,s?.clientId)),money(c.amount)+" د.ك",esc(nameOf(db.partners,c.enteredBy)),esc(c.notes||"—"),rowActions("collections",c.id,slipBtn)];
-  }));
-}
-
-function applyPartyTab(tabName){
-  document.querySelectorAll(".party-switch button").forEach(b=>b.classList.toggle("active",b.dataset.partyTab===tabName));
-  el("partyPartnersView").style.display=tabName==="partners"?"block":"none";
-  el("partyClientsView").style.display=tabName==="clients"?"block":"none";
-}
-
-function renderPartners(){
-  el("partnerTable").innerHTML=table(["الاسم","الهاتف","مساهمة الدفعات","تمويل الطلبات","نصيب الأرباح","نصيب المتبقي","إجراء"],db.partners.map(p=>{
-    let m=partnerMetrics(p.id);
-    let moveBtn=`<button type="button" class="ghost" data-action="move-to-client" data-id="${p.id}">↔️ نقل لمستفيد</button> `;
-    return [esc(p.name),esc(p.phone||"—"),money(m.capital),money(m.funding),`<span class="${m.profit>=0?'good':'bad'}">${money(m.profit)}</span>`,money(m.receivable),rowActions("partners",p.id,moveBtn)];
+    return [esc(fmtDMY(c.date)),esc(nameOf(db.clients,s?.clientId)),money(c.amount)+" د.ك",esc(c.notes||"—"),rowActions("collections",c.id,slipBtn)];
   }));
 }
 
 function renderClients(){
-  let q=clientQuery.trim().toLowerCase();
-  let list=db.clients.filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone).toLowerCase().includes(q));
+  const q=clientQuery.trim().toLowerCase();
+  const list=db.clients.filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone).toLowerCase().includes(q));
   el("clientTable").innerHTML=table(["الاسم","الهاتف","الطلبات","المتبقي عليه","الحالة","إجراء"],list.map(c=>{
-    let bal=clientTotalDue(c.id),cnt=db.sales.filter(s=>s.clientId===c.id).length;
-    let extra=`<button type="button" class="ghost" data-action="block" data-id="${c.id}">${c.status==="BLOCK"?"إلغاء الحظر":"حظر"}</button> `;
+    const bal=clientTotalDue(c.id),cnt=db.sales.filter(s=>s.clientId===c.id).length;
+    const extra=`<button type="button" class="ghost" data-action="block" data-id="${c.id}">${c.status==="BLOCK"?"إلغاء الحظر":"حظر"}</button> `;
     return [esc(c.name),esc(c.phone),cnt,`<b>${money(bal)}</b>`,c.status==="BLOCK"?'<span class="bad">BLOCK</span>':"نشط",rowActions("clients",c.id,extra)];
   }));
 }
@@ -833,14 +743,13 @@ function renderClients(){
 function isItemLinked(type,id){
   if(type==="batches")return db.sales.some(s=>s.batchId===id);
   if(type==="sales")return db.collections.some(c=>c.saleId===id);
-  if(type==="partners")return db.batches.some(b=>(b.contributors||[]).some(x=>x.partnerId===id))||db.sales.some(s=>(s.participants||[]).some(x=>x.partnerId===id))||db.collections.some(c=>c.enteredBy===id);
   if(type==="clients")return db.sales.some(s=>s.clientId===id);
   return false;
 }
 
 function renderArchive(){
   if(!el("archiveTable"))return;
-  const labels={batches:"دفعة شراء",sales:"طلب بيع",collections:"تحصيل",partners:"مساهم",clients:"مستفيد"};
+  const labels={batches:"دفعة شراء",sales:"طلب بيع",collections:"تحصيل",clients:"مستفيد"};
   const rows=db.archived.map((a,i)=>{
     const item=a.item||{};
     let ident=item.name||item.notes||"";
@@ -855,65 +764,44 @@ function renderArchive(){
   el("archiveTable").innerHTML=table(["النوع","البيان","تاريخ العملية","أُرشف في","إجراء"],rows,"لا توجد عناصر في الأرشيف");
 }
 
+/* --- التقارير والطباعة والمشاركة --- */
 const scopeLabel=sc=>({
   sales_report:"تقرير المبيعات والدفعات",
   batches_report:"تقرير المشتريات والأرباح",
   client_sales_report:"تقرير مبيعات المستفيد"
 }[sc]||sc);
 
-function inDateRange(d){if(!d)return false;if(filters.from&&d<filters.from)return false;if(filters.to&&d>filters.to)return false;return true}
-
-function resolvedPartyFilter(){
-  if(filters.partyRole==="client"||filters.partyRole==="partner")return{role:filters.partyRole,id:filters.partyId||""};
-  if(filters.partyId&&String(filters.partyId).includes(":")){let p=String(filters.partyId).split(":");return{role:p[0],id:p[1]||""}}
-  return{role:"all",id:""};
+function inDateRange(d){
+  if(!d)return false;
+  if(filters.from&&d<filters.from)return false;
+  if(filters.to&&d>filters.to)return false;
+  return true;
 }
-
-function partyDisplayText(){
-  let pf=resolvedPartyFilter();
-  if(pf.role==="client")return pf.id?"مستفيد: "+nameOf(db.clients,pf.id):"كل المستفيدين";
-  if(pf.role==="partner")return pf.id?"مساهم: "+nameOf(db.partners,pf.id):"كل المساهمين";
-  return"كل الأطراف";
-}
-
 function periodText(){
   if(filters.from&&filters.to)return`من ${fmtDMY(filters.from)} إلى ${fmtDMY(filters.to)}`;
   if(filters.from)return`من ${fmtDMY(filters.from)}`;
   if(filters.to)return`حتى ${fmtDMY(filters.to)}`;
   return"كامل الفترة";
 }
-
-function partyMatch(pf,clientOk,partnerOk){return pf.role==="client"?clientOk:pf.role==="partner"?partnerOk:true}
-const matchSaleParty=(s,pf)=>partyMatch(pf,!pf.id||s.clientId===pf.id,pf.id?(s.participants||[]).some(p=>p.partnerId===pf.id):(s.participants||[]).length>0);
-const matchBatchParty=(b,pf)=>partyMatch(pf,false,pf.id?(b.contributors||[]).some(c=>c.partnerId===pf.id):(b.contributors||[]).length>0);
-
-function getFiltered(arr,matchFn){let pf=resolvedPartyFilter();return arr.filter(x=>inDateRange(x.date)&&matchFn(x,pf)).sort((a,b)=>b.date.localeCompare(a.date))}
-const getFilteredSales=()=>getFiltered(db.sales,matchSaleParty);
-const getFilteredBatches=()=>getFiltered(db.batches,matchBatchParty);
+const clientDisplayText=()=>filters.clientId?"مستفيد: "+nameOf(db.clients,filters.clientId):"كل المستفيدين";
 
 function batchRefLabel(batchId){
-  let b=db.batches.find(x=>x.id===batchId);
-  if(!b)return"دفعة غير محددة";
-  return`دفعة ${fmtDMY(b.date)} (${money(batchRate(b))} / 1000)`;
+  const b=db.batches.find(x=>x.id===batchId);
+  return b?`دفعة ${fmtDMY(b.date)} (${money(batchRate(b))} / 1000)`:"دفعة غير محددة";
 }
 
 function renderSalesReportBlock(){
-  let list=getFilteredSales();
-  let totalEgp=list.reduce((a,s)=>a+num(s.egp),0);
-  let totalKwd=list.reduce((a,s)=>a+saleValue(s),0);
-  let totalProfit=list.reduce((a,s)=>a+saleProfit(s),0);
-  let rows=list.map(s=>[
-    esc(fmtDMY(s.date)),
-    esc(nameOf(db.clients,s.clientId)),
-    `<b>${egp(s.egp)} ج.م</b>`,
-    `<b>${money(saleValue(s))} د.ك</b>`,
-    money(s.saleRate),
-    esc(batchRefLabel(s.batchId)),
-    `<span class="${saleProfit(s)>=0?'good':'bad'}">${money(saleProfit(s))} د.ك</span>`,
-    rowActions("sales",s.id)
+  const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort((a,b)=>b.date.localeCompare(a.date));
+  const totalEgp=list.reduce((a,s)=>a+num(s.egp),0);
+  const totalKwd=list.reduce((a,s)=>a+saleValue(s),0);
+  const totalProfit=list.reduce((a,s)=>a+saleProfit(s),0);
+  const rows=list.map(s=>[
+    esc(fmtDMY(s.date)),esc(nameOf(db.clients,s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,
+    `<b>${money(saleValue(s))} د.ك</b>`,money(s.saleRate),esc(batchRefLabel(s.batchId)),
+    `<span class="${saleProfit(s)>=0?'good':'bad'}">${money(saleProfit(s))} د.ك</span>`,rowActions("sales",s.id)
   ]);
-  let txt=`تقرير المبيعات والدفعات (${periodText()}):\n`+list.map((s,i)=>`${i+1}. ${nameOf(db.clients,s.clientId)} | ${egp(s.egp)} ج.م | ${money(saleValue(s))} د.ك | ${batchRefLabel(s.batchId)}`).join("\n");
-  let html=`
+  const txt=`تقرير المبيعات والدفعات (${periodText()}):\n`+list.map((s,i)=>`${i+1}. ${nameOf(db.clients,s.clientId)} | ${egp(s.egp)} ج.م | ${money(saleValue(s))} د.ك | ${batchRefLabel(s.batchId)}`).join("\n");
+  const html=`
     <div class="follow-summary">
       <div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div>
       <div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(totalEgp)} ج.م</strong></div>
@@ -926,50 +814,32 @@ function renderSalesReportBlock(){
 }
 
 function renderBatchesReportBlock(){
-  let list=getFilteredBatches();
-  let sumBatchKwd=list.reduce((a,b)=>a+num(b.kwd),0);
+  const list=db.batches.filter(b=>inDateRange(b.date)).sort((a,b)=>b.date.localeCompare(a.date));
+  const sumBatchKwd=list.reduce((a,b)=>a+num(b.kwd),0);
   let sumSoldEgp=0,sumSoldKwd=0,sumRemEgp=0,sumProfitKwd=0;
-
-  let rows=list.map(b=>{
-    let bSales=db.sales.filter(s=>s.batchId===b.id);
-    let soldEgp=bSales.reduce((a,s)=>a+num(s.egp),0);
-    let soldKwd=bSales.reduce((a,s)=>a+saleValue(s),0);
-    let profitKwd=bSales.reduce((a,s)=>a+saleProfit(s),0);
-    let remEgp=Math.max(0,num(b.egp)-soldEgp);
-    let marginPct=soldKwd>0?(profitKwd/soldKwd)*100:0;
-
-    sumSoldEgp+=soldEgp;
-    sumSoldKwd+=soldKwd;
-    sumRemEgp+=remEgp;
-    sumProfitKwd+=profitKwd;
-
-    let pctBadge=soldKwd>0
-      ?`<span class="badge ${marginPct>=0?'badge-good':'badge-bad'}">${marginPct.toFixed(1)}%</span>`
-      :'<span class="badge">0.0%</span>';
-
+  const rows=list.map(b=>{
+    const bSales=db.sales.filter(s=>s.batchId===b.id);
+    const soldEgp=bSales.reduce((a,s)=>a+num(s.egp),0);
+    const soldKwd=bSales.reduce((a,s)=>a+saleValue(s),0);
+    const profitKwd=bSales.reduce((a,s)=>a+saleProfit(s),0);
+    const remEgp=Math.max(0,num(b.egp)-soldEgp);
+    const marginPct=soldKwd>0?(profitKwd/soldKwd)*100:0;
+    sumSoldEgp+=soldEgp;sumSoldKwd+=soldKwd;sumRemEgp+=remEgp;sumProfitKwd+=profitKwd;
+    const pctBadge=soldKwd>0?`<span class="badge ${marginPct>=0?'badge-good':'badge-bad'}">${marginPct.toFixed(1)}%</span>`:'<span class="badge">0.0%</span>';
     return[
-      esc(fmtDMY(b.date)),
-      money(b.kwd)+" د.ك / "+egp(b.egp)+" ج.م",
-      `<b>${egp(soldEgp)} ج.م</b>`,
-      `<b>${money(soldKwd)} د.ك</b>`,
-      egp(remEgp)+" ج.م",
-      `<span class="${profitKwd>=0?'good':'bad'}">${money(profitKwd)} د.ك</span>`,
-      pctBadge,
-      rowActions("batches",b.id)
+      esc(fmtDMY(b.date)),money(b.kwd)+" د.ك / "+egp(b.egp)+" ج.م",`<b>${egp(soldEgp)} ج.م</b>`,
+      `<b>${money(soldKwd)} د.ك</b>`,egp(remEgp)+" ج.م",`<span class="${profitKwd>=0?'good':'bad'}">${money(profitKwd)} د.ك</span>`,
+      pctBadge,rowActions("batches",b.id)
     ];
   });
-
-  let overallPct=sumSoldKwd>0?(sumProfitKwd/sumSoldKwd)*100:0;
-  let txt=`تقرير المشتريات والأرباح (${periodText()}):\n`+list.map((b,i)=>{
-    let bSales=db.sales.filter(s=>s.batchId===b.id);
-    let sEgp=bSales.reduce((a,s)=>a+num(s.egp),0);
-    let sKwd=bSales.reduce((a,s)=>a+saleValue(s),0);
-    let pKwd=bSales.reduce((a,s)=>a+saleProfit(s),0);
-    let pct=sKwd>0?((pKwd/sKwd)*100).toFixed(1):"0.0";
+  const overallPct=sumSoldKwd>0?(sumProfitKwd/sumSoldKwd)*100:0;
+  const txt=`تقرير المشتريات والأرباح (${periodText()}):\n`+list.map((b,i)=>{
+    const bSales=db.sales.filter(s=>s.batchId===b.id);
+    const sEgp=bSales.reduce((a,s)=>a+num(s.egp),0),sKwd=bSales.reduce((a,s)=>a+saleValue(s),0),pKwd=bSales.reduce((a,s)=>a+saleProfit(s),0);
+    const pct=sKwd>0?((pKwd/sKwd)*100).toFixed(1):"0.0";
     return`${i+1}. دفعة ${fmtDMY(b.date)} | مباع: ${egp(sEgp)} ج.م (${money(sKwd)} د.ك) | الربح: ${money(pKwd)} د.ك | النسبة: ${pct}%`;
   }).join("\n");
-
-  let html=`
+  const html=`
     <div class="follow-summary">
       <div class="follow-stat"><span>إجمالي المشتريات</span><strong>${money(sumBatchKwd)} د.ك</strong></div>
       <div class="follow-stat"><span>إجمالي المباع (ج.م)</span><strong>${egp(sumSoldEgp)} ج.م</strong></div>
@@ -983,35 +853,22 @@ function renderBatchesReportBlock(){
 }
 
 function renderClientSalesReportBlock(){
-  let pf=resolvedPartyFilter();
-  let selectedClientId=pf.role==="client"&&pf.id?pf.id:"";
-  let list=db.sales
-    .filter(s=>inDateRange(s.date)&&(!selectedClientId||s.clientId===selectedClientId))
-    .sort((a,b)=>b.date.localeCompare(a.date));
-
-  let sumEgp=list.reduce((a,s)=>a+num(s.egp),0);
-  let sumKwd=list.reduce((a,s)=>a+saleValue(s),0);
-  let sumDue=list.reduce((a,s)=>a+due(s),0);
-  let sumPaid=Math.max(0,sumKwd-sumDue);
-
-  let rows=list.map(s=>{
-    let val=saleValue(s),rem=due(s),paidAmt=Math.max(0,val-rem);
+  const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort((a,b)=>b.date.localeCompare(a.date));
+  const sumEgp=list.reduce((a,s)=>a+num(s.egp),0);
+  const sumKwd=list.reduce((a,s)=>a+saleValue(s),0);
+  const sumDue=list.reduce((a,s)=>a+due(s),0);
+  const sumPaid=Math.max(0,sumKwd-sumDue);
+  const rows=list.map(s=>{
+    const val=saleValue(s),rem=due(s),paidAmt=Math.max(0,val-rem);
     return[
-      esc(fmtDMY(s.date)),
-      esc(nameOf(db.clients,s.clientId)),
-      `<b>${egp(s.egp)} ج.م</b>`,
-      `<b>${money(val)} د.ك</b>`,
-      `<span class="good">${money(paidAmt)} د.ك</span>`,
-      `<strong class="${rem>EPS?'bad':'good'}">${money(rem)} د.ك</strong>`,
-      esc(batchRefLabel(s.batchId)),
-      rowActions("sales",s.id)
+      esc(fmtDMY(s.date)),esc(nameOf(db.clients,s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,
+      `<b>${money(val)} د.ك</b>`,`<span class="good">${money(paidAmt)} د.ك</span>`,
+      `<strong class="${rem>EPS?'bad':'good'}">${money(rem)} د.ك</strong>`,esc(batchRefLabel(s.batchId)),rowActions("sales",s.id)
     ];
   });
-
-  let headerLabel=selectedClientId?`تقرير مبيعات المستفيد (${nameOf(db.clients,selectedClientId)})`:`تقرير مبيعات المستفيدين (${periodText()})`;
-  let txt=`${headerLabel}:\n`+list.map((s,i)=>`${i+1}. ${nameOf(db.clients,s.clientId)} | ${egp(s.egp)} ج.م | البيع: ${money(saleValue(s))} د.ك | المتبقي: ${money(due(s))} د.ك | ${batchRefLabel(s.batchId)}`).join("\n");
-
-  let html=`
+  const title=filters.clientId?`تقرير مبيعات المستفيد (${nameOf(db.clients,filters.clientId)})`:`تقرير مبيعات المستفيدين (${periodText()})`;
+  const txt=`${title}:\n`+list.map((s,i)=>`${i+1}. ${nameOf(db.clients,s.clientId)} | ${egp(s.egp)} ج.م | البيع: ${money(saleValue(s))} د.ك | المتبقي: ${money(due(s))} د.ك | ${batchRefLabel(s.batchId)}`).join("\n");
+  const html=`
     <div class="follow-summary">
       <div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div>
       <div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(sumEgp)} ج.م</strong></div>
@@ -1021,21 +878,21 @@ function renderClientSalesReportBlock(){
     </div>
     <div class="table-wrap">${table(["التاريخ","المستفيد","القيمة (ج.م)","القيمة (د.ك)","المحصّل","المتبقي","دفعة المشتريات","إجراء"],rows,"لا توجد مبيعات للمستفيد في الفترة المحددة")}</div>
   `;
-  return{html,txt,title:headerLabel};
+  return{html,txt,title};
 }
 
 function composeUnifiedOutput(){
-  let sc=filters.scope;
-  let builders={
+  const sc=filters.scope;
+  const builders={
     sales_report:()=>[{title:"تقرير المبيعات والدفعات",...renderSalesReportBlock()}],
     batches_report:()=>[{title:"تقرير المشتريات والأرباح",...renderBatchesReportBlock()}],
-    client_sales_report:()=>{let cr=renderClientSalesReportBlock();return[{title:cr.title,html:cr.html,txt:cr.txt}]}
+    client_sales_report:()=>{const cr=renderClientSalesReportBlock();return[{title:cr.title,html:cr.html,txt:cr.txt}]}
   };
-  let sections=(builders[sc]||builders.sales_report)();
-  let bodyHtml=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h3 style="margin:0">${esc(scopeLabel(sc))}</h3><span class="badge">${esc(periodText())} — ${esc(partyDisplayText())}</span></div>`+
+  const sections=(builders[sc]||builders.sales_report)();
+  const bodyHtml=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h3 style="margin:0">${esc(scopeLabel(sc))}</h3><span class="badge">${esc(periodText())} — ${esc(clientDisplayText())}</span></div>`+
     sections.map(s=>`<div class="sub-block"><div class="sub-block-title">${esc(s.title)}</div>${s.html}</div>`).join("");
-  let fullText=`${scopeLabel(sc)} | ${periodText()} | ${partyDisplayText()}\n========================================\n`+sections.map(s=>"【 "+s.title+" 】\n"+s.txt).join("\n\n");
-  let reportTitle=scopeLabel(sc)+(partyDisplayText()!=="كل الأطراف"?" - "+partyDisplayText():"");
+  const fullText=`${scopeLabel(sc)} | ${periodText()} | ${clientDisplayText()}\n========================================\n`+sections.map(s=>"【 "+s.title+" 】\n"+s.txt).join("\n\n");
+  const reportTitle=scopeLabel(sc)+(filters.clientId?" - "+nameOf(db.clients,filters.clientId):"");
   return{bodyHtml,fullText,reportTitle};
 }
 
@@ -1056,10 +913,10 @@ async function shareFullText(title,text){
 }
 
 function printReport(title,htmlBody,metaHtml){
-  let prev=document.title;
-  let nowTime=new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  const prev=document.title;
+  const nowTime=new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
   el("printTitle").textContent=title;
-  el("printMeta").innerHTML=metaHtml||`<div><b>التاريخ:</b> ${esc(fmtDMY(todayStr()))} ${esc(nowTime)}</div><div><b>الفترة:</b> ${esc(periodText())}</div><div><b>الطرف:</b> ${esc(partyDisplayText())}</div>`;
+  el("printMeta").innerHTML=metaHtml||`<div><b>التاريخ:</b> ${esc(fmtDMY(todayStr()))} ${esc(nowTime)}</div><div><b>الفترة:</b> ${esc(periodText())}</div><div><b>المستفيد:</b> ${esc(clientDisplayText())}</div>`;
   el("printBody").innerHTML=htmlBody;
   document.title=title;
   window.print();
@@ -1067,59 +924,52 @@ function printReport(title,htmlBody,metaHtml){
 }
 
 function printReceipt(type,id){
-  if(type==="collections"){
-    const c=db.collections.find(x=>x.id===id);
-    if(!c)return showToast("السجل غير موجود");
-    const s=db.sales.find(x=>x.id===c.saleId);
-    const client=db.clients.find(x=>x.id===s?.clientId);
-    const totalVal=saleValue(s);
-    const totalPaid=collected(s.id);
-    const remaining=due(s);
-    const slipNo=String(c.id).slice(-8).toUpperCase();
-    const html=`
-      <div class="follow-summary">
-        <div class="follow-stat"><span>رقم السند</span><strong>${esc(slipNo)}</strong></div>
-        <div class="follow-stat"><span>التاريخ</span><strong>${esc(fmtDMY(c.date))}</strong></div>
-        <div class="follow-stat"><span>المستفيد</span><strong>${esc(client?.name||"—")}</strong></div>
-        <div class="follow-stat"><span>الهاتف</span><strong>${esc(client?.phone||"—")}</strong></div>
-      </div>
-      <table>
-        <tr><th>البيان</th><th>القيمة</th></tr>
-        <tr><td>المبلغ المستلم</td><td><b>${money(c.amount)} د.ك</b></td></tr>
-        <tr><td>إجمالي قيمة الطلب</td><td>${money(totalVal)} د.ك</td></tr>
-        <tr><td>إجمالي المسدد (شاملًا هذا السند)</td><td>${money(totalPaid)} د.ك</td></tr>
-        <tr><td>المتبقي بعد هذا السند</td><td><b>${money(remaining)} د.ك</b></td></tr>
-        <tr><td>بواسطة</td><td>${esc(nameOf(db.partners,c.enteredBy))}</td></tr>
-        <tr><td>ملاحظات</td><td>${esc(c.notes||"—")}</td></tr>
-      </table>
-      <div class="note">هذا السند صادر آليًا من النظام المالي للتحويلات — يُعد سندًا رسميًا للقبض.</div>
-    `;
-    printReport("سند قبض - "+(client?.name||""),html,
-      `<div><b>رقم السند:</b> ${esc(slipNo)}</div><div><b>التاريخ:</b> ${esc(fmtDMY(c.date))}</div>`);
-  }
+  if(type!=="collections")return;
+  const c=db.collections.find(x=>x.id===id);
+  if(!c)return showToast("السجل غير موجود");
+  const s=db.sales.find(x=>x.id===c.saleId);
+  const client=db.clients.find(x=>x.id===s?.clientId);
+  const totalVal=saleValue(s),totalPaid=collected(s.id),remaining=due(s),slipNo=String(c.id).slice(-8).toUpperCase();
+  const html=`
+    <div class="follow-summary">
+      <div class="follow-stat"><span>رقم السند</span><strong>${esc(slipNo)}</strong></div>
+      <div class="follow-stat"><span>التاريخ</span><strong>${esc(fmtDMY(c.date))}</strong></div>
+      <div class="follow-stat"><span>المستفيد</span><strong>${esc(client?.name||"—")}</strong></div>
+      <div class="follow-stat"><span>الهاتف</span><strong>${esc(client?.phone||"—")}</strong></div>
+    </div>
+    <table>
+      <tr><th>البيان</th><th>القيمة</th></tr>
+      <tr><td>المبلغ المستلم</td><td><b>${money(c.amount)} د.ك</b></td></tr>
+      <tr><td>إجمالي قيمة الطلب</td><td>${money(totalVal)} د.ك</td></tr>
+      <tr><td>إجمالي المسدد (شاملًا هذا السند)</td><td>${money(totalPaid)} د.ك</td></tr>
+      <tr><td>المتبقي بعد هذا السند</td><td><b>${money(remaining)} د.ك</b></td></tr>
+      <tr><td>ملاحظات</td><td>${esc(c.notes||"—")}</td></tr>
+    </table>
+    <div class="note">هذا السند صادر آليًا من النظام المالي للتحويلات — يُعد سندًا رسميًا للقبض.</div>
+  `;
+  printReport("سند قبض - "+(client?.name||""),html,`<div><b>رقم السند:</b> ${esc(slipNo)}</div><div><b>التاريخ:</b> ${esc(fmtDMY(c.date))}</div>`);
 }
 
 function renderAccounts(){
   syncDefaultDateRange(false);
   el("fltScope").value=filters.scope;
-  el("fltPartyRole").value=filters.partyRole;
-  populateFilterPartySelect();
+  if(el("fltClientId"))el("fltClientId").value=filters.clientId;
   el("unifiedResultPanel").innerHTML=composeUnifiedOutput().bodyHtml;
 }
 
 function renderBackupPage(){
   el("prefSaleRate").value=db.prefs.lastSaleRate||"";
-  let summary=[["الدفعات",db.batches.length],["الطلبات",db.sales.length],["التحصيلات",db.collections.length],["المساهمون",db.partners.length],["المستفيدون",db.clients.length],["الأرشيف",db.archived.length],["حالة السحابة",el("syncStatusText").textContent]];
+  const summary=[["الدفعات",db.batches.length],["الطلبات",db.sales.length],["التحصيلات",db.collections.length],["المستفيدون",db.clients.length],["الأرشيف",db.archived.length],["حالة السحابة",el("syncStatusText").textContent]];
   el("backupSummary").innerHTML=summary.map(x=>statCard(x[0],esc(String(x[1])))).join("");
 }
 
+/* --- التنقل والنماذج --- */
 function applyGroupFilter(groupName){
   document.querySelectorAll("#groupTabs .group-tab").forEach(btn=>btn.classList.toggle("active",btn.dataset.group===groupName));
   document.querySelectorAll("#nav button").forEach(btn=>{btn.style.display=btn.dataset.group===groupName?"inline-flex":"none"});
 }
-
 function goToPage(pageId){
-  let btn=document.querySelector(`#nav button[data-page="${pageId}"]`);
+  const btn=document.querySelector(`#nav button[data-page="${pageId}"]`);
   if(btn?.dataset.group)applyGroupFilter(btn.dataset.group);
   document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===pageId));
   document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===pageId));
@@ -1130,12 +980,11 @@ const formConfig={
   batches:{titleId:"batchFormTitle",btnId:"batchSubmitBtn",cancelId:"batchCancelEdit",formId:"batchForm",addText:"تسجيل دفعة جديدة",saveText:"حفظ الدفعة",editText:"تحديث الدفعة"},
   sales:{titleId:"saleFormTitle",btnId:"saleSubmitBtn",cancelId:"saleCancelEdit",formId:"saleForm",addText:"تسجيل طلب جديد",saveText:"حفظ الطلب",editText:"تحديث الطلب"},
   collections:{titleId:"collectionFormTitle",btnId:"collectionSubmitBtn",cancelId:"collectionCancelEdit",formId:"collectionForm",addText:"تسجيل تحصيل",saveText:"حفظ التحصيل",editText:"تحديث التحصيل"},
-  partners:{titleId:"partnerFormTitle",btnId:"partnerSubmitBtn",cancelId:"partnerCancelEdit",formId:"partnerForm",addText:"إضافة مساهم",saveText:"حفظ المساهم",editText:"تحديث المساهم"},
   clients:{titleId:"clientFormTitle",btnId:"clientSubmitBtn",cancelId:"clientCancelEdit",formId:"clientForm",addText:"إضافة مستفيد",saveText:"حفظ المستفيد",editText:"تحديث المستفيد"}
 };
 
 function setFormMode(type,isEdit){
-  let cfg=formConfig[type];if(!cfg)return;
+  const cfg=formConfig[type];if(!cfg)return;
   el(cfg.titleId).textContent=isEdit?cfg.editText:cfg.addText;
   el(cfg.btnId).textContent=isEdit?cfg.editText:cfg.saveText;
   el(cfg.cancelId).style.display=isEdit?"inline-block":"none";
@@ -1143,39 +992,35 @@ function setFormMode(type,isEdit){
 
 function resetForm(type,date){
   el(formConfig[type].formId).reset();
-  let t=date||todayStr();
-  if(type==="batches"){setDMY("batchDate",t);resetSplitRows("batchContributors","batchSplitSummary","batchKwd");renderBatchCostHelper()}
-  else if(type==="sales"){setDMY("saleDate",t);setDMY("saleDueDate",addOneMonthYMD(t));if(db.prefs.lastSaleRate)el("saleRate").value=db.prefs.lastSaleRate;resetSplitRows("saleParticipants","saleSplitSummary",null);renderSalePricingHelper()}
-  else if(type==="collections"){setDMY("collectionDate",t);if(db.prefs.lastCollectorId)el("collectionPartner").value=db.prefs.lastCollectorId;renderCollectionDueHelper()}
+  const t=date||todayStr();
+  if(type==="batches"){setDMY("batchDate",t);renderBatchCostHelper()}
+  else if(type==="sales"){setDMY("saleDate",t);setDMY("saleDueDate",addOneMonthYMD(t));if(db.prefs.lastSaleRate)el("saleRate").value=db.prefs.lastSaleRate;renderSalePricingHelper()}
+  else if(type==="collections"){setDMY("collectionDate",t);renderCollectionDueHelper()}
 }
 
 function cancelEdit(type){editing[type]=null;setFormMode(type,false);resetForm(type)}
 
 function startEdit(type,id){
-  let item=db[type]?.find(x=>x.id===id);if(!item)return;
+  const item=db[type]?.find(x=>x.id===id);if(!item)return;
   editing[type]=id;setFormMode(type,true);
   if(type==="batches"){
     goToPage("purchases");setDMY("batchDate",item.date);el("batchKwd").value=item.kwd;el("batchEgp").value=item.egp;el("batchNotes").value=item.notes||"";
-    resetSplitRows("batchContributors","batchSplitSummary","batchKwd",item.contributors||[]);renderBatchCostHelper();
+    renderBatchCostHelper();
   }else if(type==="sales"){
     goToPage("sales");renderSelects(item.clientId);setDMY("saleDate",item.date);setDMY("saleDueDate",saleDueDate(item));
     el("saleClient").value=item.clientId;el("saleBatch").value=item.batchId;el("saleEgp").value=item.egp;el("saleRate").value=item.saleRate;
     el("saleTerms").value=item.terms||"cash";el("saleMethod").value=item.method||"كاش";el("salePayout").value=item.payout||"";el("saleNotes").value=item.notes||"";
-    resetSplitRows("saleParticipants","saleSplitSummary",null,item.participants||[]);renderSalePricingHelper();
+    renderSalePricingHelper();
   }else if(type==="collections"){
     goToPage("collections");renderSelects();setDMY("collectionDate",item.date);el("collectionSale").value=item.saleId;el("collectionAmount").value=item.amount;
-    el("collectionPartner").value=item.enteredBy||"";el("collectionNotes").value=item.notes||"";renderCollectionDueHelper();
-  }else if(type==="partners"){
-    goToPage("parties");applyPartyTab("partners");el("partnerName").value=item.name;el("partnerPhone").value=item.phone||"";
+    el("collectionNotes").value=item.notes||"";renderCollectionDueHelper();
   }else if(type==="clients"){
-    goToPage("parties");applyPartyTab("clients");el("clientName").value=item.name;el("clientPhone").value=item.phone;el("clientNotes").value=item.notes||"";
+    goToPage("clients");el("clientName").value=item.name;el("clientPhone").value=item.phone;el("clientNotes").value=item.notes||"";
   }
 }
 
 function renderAll(forceClientId=null){
-  renderSelects(forceClientId);renderDashboard();renderBatches();renderSales();renderCollections();renderPartners();renderClients();renderAccounts();renderBackupPage();renderArchive();initDefaultDates();
-  if(!el("batchContributors").children.length)resetSplitRows("batchContributors","batchSplitSummary","batchKwd");
-  if(!el("saleParticipants").children.length)resetSplitRows("saleParticipants","saleSplitSummary",null);
+  renderSelects(forceClientId);renderDashboard();renderBatches();renderSales();renderCollections();renderClients();renderAccounts();renderBackupPage();renderArchive();initDefaultDates();
 }
 
 function del(type,id){
@@ -1189,84 +1034,52 @@ function del(type,id){
   save(true);showToast("تم نقل السجل إلى الأرشيف");
 }
 
-function movePartnerToClient(partnerId){
-  const p=db.partners.find(x=>x.id===partnerId);
-  if(!p)return showToast("المساهم غير موجود");
-  if(isItemLinked("partners",partnerId))return showToast("هذا المساهم مرتبط بعمليات — لا يمكن نقله مباشرة وهو مرتبط");
-  const phoneInput=prompt(`أدخل رقم هاتف المستفيد (${p.name}):`,p.phone||"");
-  if(phoneInput===null)return;
-  try{
-    const rec=createClientRecord(p.name,phoneInput,"منقول من المساهمين");
-    db.clients.push(rec);
-    db.archived.push({type:"partners",item:p,deletedAt:Date.now()});
-    db.partners=db.partners.filter(x=>x.id!==partnerId);
-    if(editing.partners===partnerId)cancelEdit("partners");
-    writeLocalOnly();
-    renderAll(rec.id);
-    scheduleCloudPush();
-    showToast(`تم نقل "${p.name}" إلى المستفيدين`);
-  }catch(err){
-    showToast(err.message||"تعذر النقل");
-  }
-}
-
 function restoreArchived(idx){
-  const entry=db.archived[idx];
-  if(!entry)return showToast("العنصر غير موجود");
+  const entry=db.archived[idx];if(!entry)return showToast("العنصر غير موجود");
   if(db[entry.type].some(x=>x.id===entry.item.id))return showToast("لا يمكن الاسترجاع — يوجد سجل بنفس المعرف");
-  db[entry.type].push(entry.item);
-  db.archived.splice(idx,1);
+  db[entry.type].push(entry.item);db.archived.splice(idx,1);
   save(true);showToast("تم استرجاع السجل");
 }
 
 function purgeArchived(idx){
-  const entry=db.archived[idx];
-  if(!entry)return showToast("العنصر غير موجود");
+  const entry=db.archived[idx];if(!entry)return showToast("العنصر غير موجود");
   if(isItemLinked(entry.type,entry.item?.id))return showToast("لا يمكن حذف سجل مرتبط بعملية نشطة");
   if(!confirm("حذف نهائي من الأرشيف ولن يمكن استرجاعه. متابعة؟"))return;
   db.archived.splice(idx,1);
   save(true);showToast("تم الحذف النهائي من الأرشيف");
 }
 
-function toggleBlock(id){let c=db.clients.find(x=>x.id===id);if(c){c.status=c.status==="BLOCK"?"ACTIVE":"BLOCK";save(true)}}
+function toggleBlock(id){
+  const c=db.clients.find(x=>x.id===id);
+  if(c){c.status=c.status==="BLOCK"?"ACTIVE":"BLOCK";save(true)}
+}
 
+/* --- الأحداث --- */
 document.addEventListener("click",e=>{
-  let btn=e.target.closest("button[data-action]");if(!btn)return;
-  if(btn.dataset.action==="edit")startEdit(btn.dataset.type,btn.dataset.id);
-  else if(btn.dataset.action==="del")del(btn.dataset.type,btn.dataset.id);
-  else if(btn.dataset.action==="move-to-client")movePartnerToClient(btn.dataset.id);
-  else if(btn.dataset.action==="block")toggleBlock(btn.dataset.id);
-  else if(btn.dataset.action==="restore")restoreArchived(Number(btn.dataset.idx));
-  else if(btn.dataset.action==="purge-archive")purgeArchived(Number(btn.dataset.idx));
-  else if(btn.dataset.action==="print-receipt")printReceipt(btn.dataset.type,btn.dataset.id);
+  const btn=e.target.closest("button[data-action]");if(!btn)return;
+  const {action,type,id,idx}=btn.dataset;
+  if(action==="edit")startEdit(type,id);
+  else if(action==="del")del(type,id);
+  else if(action==="block")toggleBlock(id);
+  else if(action==="restore")restoreArchived(Number(idx));
+  else if(action==="purge-archive")purgeArchived(Number(idx));
+  else if(action==="print-receipt")printReceipt(type,id);
 });
 
 el("toggleQuickClientBtn").addEventListener("click",()=>{
-  let box=el("quickClientBox");
-  let willOpen=box.style.display==="none";
+  const box=el("quickClientBox"),willOpen=box.style.display==="none";
   box.style.display=willOpen?"block":"none";
   if(willOpen)el("qcName").focus();
 });
-
-el("closeQuickClientBtn").addEventListener("click",()=>{
-  el("quickClientBox").style.display="none";
-});
-
+el("closeQuickClientBtn").addEventListener("click",()=>{el("quickClientBox").style.display="none"});
 el("saveQuickClientBtn").addEventListener("click",()=>{
   try{
     const rec=createClientRecord(el("qcName").value,el("qcPhone").value,el("qcNotes").value);
     db.clients.push(rec);
-    el("qcName").value="";
-    el("qcPhone").value="";
-    el("qcNotes").value="";
-    el("quickClientBox").style.display="none";
-    writeLocalOnly();
-    renderAll(rec.id);
-    scheduleCloudPush();
+    el("qcName").value="";el("qcPhone").value="";el("qcNotes").value="";el("quickClientBox").style.display="none";
+    writeLocalOnly();renderAll(rec.id);scheduleCloudPush();
     showToast("تم إضافة المستفيد وتحديده في الطلب");
-  }catch(err){
-    showToast(err.message||"راجع بيانات المستفيد");
-  }
+  }catch(err){showToast(err.message||"راجع بيانات المستفيد")}
 });
 
 function addHandler(fid,fn){
@@ -1278,70 +1091,55 @@ function addHandler(fid,fn){
 }
 
 el("forceSyncBtn").addEventListener("click",()=>pullFromCloud(true));
-document.querySelectorAll(".party-switch button").forEach(btn=>btn.addEventListener("click",()=>applyPartyTab(btn.dataset.partyTab)));
-
-addHandler("partnerForm",(d,form)=>{
-  let cleanName=String(d.name||"").trim();if(!cleanName)throw Error("أدخل اسم المساهم");
-  let editId=editing.partners;
-  if(db.partners.some(p=>p.id!==editId&&p.name.trim().toLowerCase()===cleanName.toLowerCase()))throw Error("اسم المساهم مسجل بالفعل");
-  if(editId){let idx=db.partners.findIndex(x=>x.id===editId);if(idx>-1)db.partners[idx]={...db.partners[idx],name:cleanName,phone:String(d.phone||"").trim()};cancelEdit("partners")}
-  else{db.partners.push({id:uid(),name:cleanName,phone:String(d.phone||"").trim()});form.reset()}
-});
 
 addHandler("clientForm",(d,form)=>{
-  let editId=editing.clients,rec=createClientRecord(d.name,d.phone,d.notes,editId);
-  if(editId){let idx=db.clients.findIndex(x=>x.id===editId);if(idx>-1)db.clients[idx]={...db.clients[idx],...rec};cancelEdit("clients")}
+  const editId=editing.clients,rec=createClientRecord(d.name,d.phone,d.notes,editId);
+  if(editId){const idx=db.clients.findIndex(x=>x.id===editId);if(idx>-1)db.clients[idx]={...db.clients[idx],...rec};cancelEdit("clients")}
   else{db.clients.push(rec);form.reset()}
 });
 
 addHandler("batchForm",d=>{
-  let date=readDMY("batchDate");
+  const date=readDMY("batchDate");
   if(num(d.kwd)<=0||num(d.egp)<=0)throw Error("راجع المبالغ المدخلة");
-  let editId=editing.batches;
-  if(editId){let sold=batchSoldEgp(editId);if(num(d.egp)<sold)throw Error("المبلغ المستلم بالجنيه أقل من المبيعات المسجلة ("+egp(sold)+" ج.م)")}
-  let contributors=readSplitRows("batchContributors");
-  let payload={id:editId||uid(),date,kwd:num(d.kwd),egp:num(d.egp),contributors,notes:d.notes};
+  const editId=editing.batches;
+  if(editId){const sold=batchSoldEgp(editId);if(num(d.egp)<sold)throw Error("المبلغ المستلم بالجنيه أقل من المبيعات المسجلة ("+egp(sold)+" ج.م)")}
+  const payload={id:editId||uid(),date,kwd:num(d.kwd),egp:num(d.egp),notes:d.notes};
   upsert(db.batches,editId,payload);
   if(editId)cancelEdit("batches");else resetForm("batches",date);
 });
 
 addHandler("saleForm",d=>{
-  let date=readDMY("saleDate"),dueDate=readDMY("saleDueDate",false)||addOneMonthYMD(date);
+  const date=readDMY("saleDate"),dueDate=readDMY("saleDueDate",false)||addOneMonthYMD(date);
   if(dueDate<date)throw Error("تاريخ الاستحقاق لا يمكن أن يكون قبل تاريخ الطلب");
-  let b=db.batches.find(x=>x.id===d.batchId);if(!b)throw Error("اختر دفعة صحيحة");
+  const b=db.batches.find(x=>x.id===d.batchId);if(!b)throw Error("اختر دفعة صحيحة");
   if(num(d.egp)<=0||num(d.saleRate)<=0)throw Error("راجع المبلغ وسعر البيع");
-  let editId=editing.sales,remBatch=batchRemainingEgp(b.id,editId);
+  const editId=editing.sales,remBatch=batchRemainingEgp(b.id,editId);
   if(num(d.egp)>remBatch)throw Error("المبلغ أكبر من رصيد الدفعة المتبقي ("+egp(remBatch)+" ج.م)");
-  let c=db.clients.find(x=>x.id===d.clientId);if(!c||c.status==="BLOCK")throw Error("المستفيد غير متاح");
-  let participants=readSplitRows("saleParticipants");if(!participants.length)throw Error("أدخل مساهمًا واحدًا على الأقل في الطلب");
-  let bCostRate=batchRate(b),bCostKwd=num(d.egp)/1000*bCostRate,newVal=num(d.egp)/1000*num(d.saleRate),prKwd=newVal-bCostKwd;
+  const c=db.clients.find(x=>x.id===d.clientId);if(!c||c.status==="BLOCK")throw Error("المستفيد غير متاح");
+  const bCostRate=batchRate(b),bCostKwd=num(d.egp)/1000*bCostRate,newVal=num(d.egp)/1000*num(d.saleRate),prKwd=newVal-bCostKwd;
   if(editId&&newVal<collected(editId)-0.0001)throw Error("قيمة الطلب الجديدة أقل من المبالغ المحصلة سابقًا");
   db.prefs.lastBatchId=d.batchId;db.prefs.lastSaleRate=String(d.saleRate);
-  let payload={id:editId||uid(),date,dueDate,clientId:d.clientId,batchId:d.batchId,egp:num(d.egp),saleRate:num(d.saleRate),batchCostRate:bCostRate,batchCostKwd:bCostKwd,saleTotalKwd:newVal,profitKwd:prKwd,terms:d.terms,method:d.method,payout:d.payout,participants,notes:d.notes};
+  const payload={id:editId||uid(),date,dueDate,clientId:d.clientId,batchId:d.batchId,egp:num(d.egp),saleRate:num(d.saleRate),batchCostRate:bCostRate,batchCostKwd:bCostKwd,saleTotalKwd:newVal,profitKwd:prKwd,terms:d.terms,method:d.method,payout:d.payout,notes:d.notes};
   upsert(db.sales,editId,payload);
   if(editId)cancelEdit("sales");else resetForm("sales",date);
 });
 
 addHandler("collectionForm",d=>{
-  let date=readDMY("collectionDate"),s=db.sales.find(x=>x.id===d.saleId);if(!s)throw Error("اختر طلبًا صحيحًا");
-  let editId=editing.collections,maxDue=due(s,editId);
+  const date=readDMY("collectionDate"),s=db.sales.find(x=>x.id===d.saleId);if(!s)throw Error("اختر طلبًا صحيحًا");
+  const editId=editing.collections,maxDue=due(s,editId);
   if(num(d.amount)<=0||num(d.amount)>maxDue+0.0001)throw Error("قيمة التحصيل غير صحيحة أو أكبر من المتبقي ("+money(maxDue)+" د.ك)");
-  if(d.enteredBy)db.prefs.lastCollectorId=d.enteredBy;
-  let payload={id:editId||uid(),date,saleId:d.saleId,amount:num(d.amount),enteredBy:d.enteredBy,notes:d.notes};
+  const payload={id:editId||uid(),date,saleId:d.saleId,amount:num(d.amount),notes:d.notes};
   upsert(db.collections,editId,payload);
   if(editId)cancelEdit("collections");else resetForm("collections",date);
 });
 
-el("shareUnifiedBtn").addEventListener("click",()=>{let o=composeUnifiedOutput();shareFullText(o.reportTitle,o.fullText)});
-el("printUnifiedBtn").addEventListener("click",()=>{let o=composeUnifiedOutput();printReport(o.reportTitle,o.bodyHtml)});
+el("shareUnifiedBtn").addEventListener("click",()=>{const o=composeUnifiedOutput();shareFullText(o.reportTitle,o.fullText)});
+el("printUnifiedBtn").addEventListener("click",()=>{const o=composeUnifiedOutput();printReport(o.reportTitle,o.bodyHtml)});
 
 el("exportCsvBtn").addEventListener("click",()=>{
-  const panel=el("unifiedResultPanel");
-  const tables=panel.querySelectorAll("table");
+  const tables=el("unifiedResultPanel").querySelectorAll("table");
   if(!tables.length)return showToast("لا يوجد جدول للتصدير حاليًا");
-  let csv="\uFEFF";
-  const reportTitle=scopeLabel(filters.scope);
-  csv+=`"${reportTitle}","${periodText()}","${partyDisplayText()}"\n\n`;
+  let csv="\uFEFF"+`"${scopeLabel(filters.scope)}","${periodText()}","${clientDisplayText()}"\n\n`;
   tables.forEach((tbl,idx)=>{
     if(idx>0)csv+="\n";
     const section=tbl.closest(".sub-block")?.querySelector(".sub-block-title")?.textContent||"";
@@ -1350,25 +1148,20 @@ el("exportCsvBtn").addEventListener("click",()=>{
     csv+=headers.map(h=>`"${h.replace(/"/g,'""')}"`).join(",")+"\n";
     [...tbl.querySelectorAll("tbody tr")].forEach(tr=>{
       const cells=[...tr.querySelectorAll("td")].map(td=>{
-        const clone=td.cloneNode(true);
-        clone.querySelectorAll("button").forEach(b=>b.remove());
+        const clone=td.cloneNode(true);clone.querySelectorAll("button").forEach(b=>b.remove());
         return clone.textContent.trim().replace(/\s+/g," ");
       });
       csv+=cells.map(c=>`"${c.replace(/"/g,'""')}"`).join(",")+"\n";
     });
   });
-  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download=`report-${filters.scope}-${todayStr()}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=`report-${filters.scope}-${todayStr()}.csv`;a.click();URL.revokeObjectURL(a.href);
   showToast("تم تصدير الملف — افتحه بـ Excel");
 });
 
 el("settingsForm").addEventListener("submit",e=>{
   e.preventDefault();
-  let r=num(el("prefSaleRate").value);
+  const r=num(el("prefSaleRate").value);
   db.prefs.lastSaleRate=r>0?String(r):"";
   save(true);showToast("تم حفظ السعر الافتراضي");
 });
@@ -1378,21 +1171,18 @@ function applyUnifiedFilters(){
     filters.from=readDMY("fltFrom",false);filters.to=readDMY("fltTo",false);
     if(filters.from&&filters.to&&filters.from>filters.to)throw Error("تاريخ البداية أكبر من تاريخ النهاية");
     filters.scope=el("fltScope").value;
-    filters.partyRole=el("fltPartyRole").value;
-    filters.partyId=el("fltPartyId").value;
+    filters.clientId=el("fltClientId").value;
     renderAccounts();
   }catch(err){showToast(err.message||"تاريخ غير صحيح")}
 }
 
 el("fltScope").addEventListener("change",applyUnifiedFilters);
-el("fltPartyId").addEventListener("change",applyUnifiedFilters);
-el("fltPartyRole").addEventListener("change",()=>{filters.partyRole=el("fltPartyRole").value;filters.partyId="";populateFilterPartySelect();renderAccounts()});
-
+el("fltClientId").addEventListener("change",applyUnifiedFilters);
 ["fltFrom","fltTo"].forEach(n=>{
   document.querySelectorAll(`.dmy-group[data-dmy="${n}"] input`).forEach(inp=>{
     inp.addEventListener("change",()=>{
-      let g=document.querySelector(`.dmy-group[data-dmy="${n}"]`);
-      let d=g.querySelector(".dmy-d").value.trim(),m=g.querySelector(".dmy-m").value.trim(),y=g.querySelector(".dmy-y").value.trim();
+      const g=document.querySelector(`.dmy-group[data-dmy="${n}"]`);
+      const d=g.querySelector(".dmy-d").value.trim(),m=g.querySelector(".dmy-m").value.trim(),y=g.querySelector(".dmy-y").value.trim();
       if((d&&m&&y.length===4)||(!d&&!m&&!y))applyUnifiedFilters();
     });
   });
@@ -1401,35 +1191,32 @@ el("fltPartyRole").addEventListener("change",()=>{filters.partyRole=el("fltParty
 document.querySelectorAll(`.dmy-group[data-dmy="saleDate"] input`).forEach(inp=>inp.addEventListener("change",syncSaleDueDateFromSaleDate));
 el("clientSearch").addEventListener("input",e=>{clientQuery=e.target.value;renderClients()});
 
-["batches","sales","collections","partners","clients"].forEach(t=>{
-  let id=formConfig[t].cancelId;
+["batches","sales","collections","clients"].forEach(t=>{
+  const id=formConfig[t].cancelId;
   if(el(id))el(id).addEventListener("click",()=>cancelEdit(t));
 });
 
-el("batchAddRow").addEventListener("click",()=>addSplitRow("batchContributors","batchSplitSummary","batchKwd"));
 ["batchKwd","batchEgp"].forEach(id=>el(id).addEventListener("input",renderBatchCostHelper));
-
-el("saleAddRow").addEventListener("click",()=>addSplitRow("saleParticipants","saleSplitSummary",null));
 ["saleEgp","saleRate"].forEach(id=>el(id).addEventListener("input",renderSalePricingHelper));
 el("saleBatch").addEventListener("change",renderSalePricingHelper);
 el("collectionSale").addEventListener("change",renderCollectionDueHelper);
 el("collectionAmount").addEventListener("input",renderCollectionDueHelper);
 
 document.querySelectorAll("#groupTabs .group-tab").forEach(btn=>{
-  btn.addEventListener("click",()=>{let g=btn.dataset.group;applyGroupFilter(g);goToPage(g==="ops"?"home":"accounts")});
+  btn.addEventListener("click",()=>{const g=btn.dataset.group;applyGroupFilter(g);goToPage(g==="ops"?"home":"accounts")});
 });
 document.querySelectorAll("#nav button").forEach(btn=>btn.addEventListener("click",()=>goToPage(btn.dataset.page)));
 
 el("exportBtn").onclick=()=>{
-  let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");
   a.href=URL.createObjectURL(blob);a.download="backup-transfer-system-"+todayStr()+".json";a.click();URL.revokeObjectURL(a.href);
 };
 
 el("importFile").onchange=async e=>{
-  let f=e.target.files[0];if(!f)return;
+  const f=e.target.files[0];if(!f)return;
   try{
-    let d=JSON.parse(await f.text());
-    if(!d.partners||!d.clients||!d.batches||!d.sales||!d.collections)throw Error();
+    const d=JSON.parse(await f.text());
+    if(!d.clients||!d.batches||!d.sales||!d.collections)throw Error();
     if(!confirm("سيتم استبدال البيانات الحالية ومزامنتها سحابيًا. هل تريد المتابعة؟"))return;
     resetEditing();
     db={...normalizeDb(d),rev:(Number(db.rev)||0)+1,updatedAt:Date.now()};
@@ -1448,7 +1235,6 @@ el("clearBtn").onclick=()=>{
 
 buildDMYInputs();
 applyGroupFilter("ops");
-applyPartyTab("partners");
 syncDefaultDateRange(true);
 renderAll();
 pullFromCloud(false);
