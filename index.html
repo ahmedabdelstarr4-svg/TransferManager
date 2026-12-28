@@ -6,96 +6,112 @@
 <meta name="theme-color" content="#102b46">
 <title>نظام إدارة التحويلات</title>
 <style>
-:root{--bg:#f3f6fa;--card:#fff;--main:#102b46;--blue:#1769aa;--green:#13845b;--red:#c0392b;--muted:#718096;--line:#e3eaf1;--soft:#f8fafc}
+:root{--bg:#f3f6fa;--card:#fff;--main:#102b46;--blue:#1769aa;--green:#13845b;--red:#c0392b;--amber:#b45309;--muted:#718096;--line:#e3eaf1;--soft:#f8fafc}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:#233044}
-header{background:var(--main);color:#fff;padding:16px}
+header{background:var(--main);color:#fff;padding:10px 14px}
 .hdr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header h1{font-size:19px;margin:0 0 4px}
-header p{margin:0;color:#c9d7e5;font-size:12px}
-.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:bold;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;display:inline-block}
+header h1{font-size:17px;margin:0 0 2px}
+header p{margin:0;color:#c9d7e5;font-size:11px}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:bold;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#fbbf24;display:inline-block}
 .sync-pill.live .sync-dot{background:#34d399}
 .sync-pill.syncing .sync-dot{background:#60a5fa}
 .sync-pill.offline .sync-dot{background:#f87171}
 
-.top-groups{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 6px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
-.group-tab{border:1px solid #d7e2ec;background:#f4f7fb;color:#233044;border-radius:10px;padding:9px 10px;font-weight:bold;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
+.top-groups{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px 12px 5px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6}
+.group-tab{border:1px solid #d7e2ec;background:#f4f7fb;color:#233044;border-radius:8px;padding:6px 8px;font-weight:bold;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px}
 .group-tab.active{background:var(--main);color:#fff;border-color:var(--main)}
 
-nav{display:flex;gap:7px;padding:8px 12px 10px;background:#fff;overflow-x:auto;position:sticky;top:56px;z-index:5;border-bottom:1px solid var(--line)}
-nav button{white-space:nowrap;border:0;border-radius:9px;padding:9px 12px;background:#edf2f7;color:#34445a;font-weight:bold;font-size:13px}
+nav{display:flex;gap:6px;padding:6px 12px;background:#fff;overflow-x:auto;position:sticky;top:43px;z-index:5;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;border-radius:8px;padding:6px 10px;background:#edf2f7;color:#34445a;font-weight:bold;font-size:12px}
 nav button.active{background:var(--blue);color:#fff}
 
-main{max-width:1100px;margin:auto;padding:14px}
+main{max-width:1180px;margin:auto;padding:10px 12px}
 section.page{display:none}
 section.page.active{display:block}
-h2{font-size:19px;margin:8px 0 15px}
-h3{font-size:15px;margin:0 0 12px}
+h2{font-size:17px;margin:4px 0 10px}
+h3{font-size:14px;margin:0 0 8px}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:15px}
-.stack-col{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
-.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.stack-col{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:10px}
 .stack-col .panel{margin-bottom:0}
-.metric small{display:block;color:var(--muted);margin-bottom:8px}
-.metric strong{font-size:19px;color:var(--main);display:block}
-.metric em{display:block;font-style:normal;font-size:11px;color:#526174;margin-top:6px}
+.metric small{display:block;color:var(--muted);margin-bottom:4px;font-size:11px}
+.metric strong{font-size:17px;color:var(--main);display:block}
+.metric em{display:block;font-style:normal;font-size:10.5px;color:#526174;margin-top:3px}
 
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.field{display:flex;flex-direction:column;gap:6px}
-.span-2{grid-column:1/-1}
-label{font-size:12px;font-weight:bold;color:#526174}
-input,select,textarea{width:100%;padding:11px;border:1px solid #d6e0e9;border-radius:9px;background:#fff;font:inherit;font-size:14px;min-width:0}
-textarea{min-height:70px;resize:vertical}
+/* شبكة إدخال مدمجة لتقليل السكرول */
+form.compact-form{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:7px 9px;align-items:end}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.field{display:flex;flex-direction:column;gap:3px}
+.span-2{grid-column:span 2}
+.span-full{grid-column:1/-1}
+label{font-size:11px;font-weight:bold;color:#526174}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid #d6e0e9;border-radius:8px;background:#fff;font:inherit;font-size:13px;min-width:0}
+input.warn-input,select.warn-input{border-color:var(--amber);background:#fffbeb}
+input.err-input,select.err-input{border-color:var(--red);background:#fef2f2}
+textarea{min-height:42px;max-height:70px;resize:vertical;padding:6px 9px}
 
 button{font:inherit;cursor:pointer}
-.primary,.secondary,.danger,.ghost{border:0;border-radius:9px;padding:11px 15px;font-weight:bold}
+.primary,.secondary,.danger,.ghost{border:0;border-radius:8px;padding:8px 13px;font-weight:bold;font-size:12.5px}
 .primary{background:var(--blue);color:#fff}
 .secondary{background:#e8eef5;color:#33465c}
 .ghost{background:#f1f5f9;color:#233044;border:1px solid #dce5ef}
 .danger{background:#fff0ef;color:var(--red)}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.actions button{font-size:12px;padding:8px 11px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+
+/* صندوق التحذيرات الذكي */
+.guard-box{border-radius:9px;padding:7px 10px;font-size:12px;line-height:1.5;display:none}
+.guard-box.has-err{display:block;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
+.guard-box.has-warn{display:block;background:#fffbeb;border:1px solid #fcd34d;color:#92400e}
+.guard-box ul{margin:2px 0 0;padding-right:18px}
 
 .table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}
-th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:12.5px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{background:#f6f8fb;color:#566579}
-td .secondary,td .danger,td .ghost{padding:5px 9px;font-size:11.5px}
+td .secondary,td .danger,td .ghost{padding:4px 8px;font-size:11px}
 
-.empty{text-align:center;color:var(--muted);padding:22px}
-.note{font-size:12px;color:var(--muted);line-height:1.8}
+.empty{text-align:center;color:var(--muted);padding:16px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.6}
 .good{color:var(--green);font-weight:bold}
 .bad{color:var(--red);font-weight:bold}
+.warn-txt{color:var(--amber);font-weight:bold}
 
-.dmy-group{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:6px;direction:ltr}
-.dmy-group input{text-align:center;padding:10px 6px;font-size:13px}
+.dmy-group{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:4px;direction:ltr}
+.dmy-group input{text-align:center;padding:7px 4px;font-size:12.5px}
 
-.live-box{background:#f0f7ff;border:1px solid #cfe3fa;border-radius:11px;padding:11px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;font-size:12px}
-.live-item span{display:block;color:#526174;margin-bottom:3px}
-.live-item strong{font-size:14px;color:var(--main)}
+.live-box{background:#f0f7ff;border:1px solid #cfe3fa;border-radius:9px;padding:7px 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:11.5px}
+.live-item span{display:block;color:#526174;margin-bottom:2px}
+.live-item strong{font-size:13px;color:var(--main)}
 
-.due-helper{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;margin-top:4px}
-.due-helper button{padding:5px 10px;font-size:11px}
+.due-helper{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:11px;margin-top:3px}
+.due-helper button{padding:3px 8px;font-size:10.5px}
 
-.filter-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end}
-.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:bold;background:#eef4fa;color:var(--main)}
+.filter-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;align-items:end}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:bold;background:#eef4fa;color:var(--main)}
 .badge-good{background:#dcfce7;color:#14532d}
 .badge-bad{background:#fee2e2;color:#7f1d1d}
 
-.sub-block{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:12px}
-.sub-block-title{font-size:13.5px;font-weight:bold;color:var(--main);margin-bottom:10px}
-.follow-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px}
-.follow-stat{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px}
-.follow-stat span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
-.follow-stat strong{font-size:14px;color:var(--main)}
+.sub-block{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.sub-block-title{font-size:13px;font-weight:bold;color:var(--main);margin-bottom:8px}
+.follow-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin-bottom:8px}
+.follow-stat{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px}
+.follow-stat span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.follow-stat strong{font-size:13px;color:var(--main)}
 
-.quick-box{background:#f8fafc;border:1px dashed #94a3b8;border-radius:11px;padding:12px;margin-top:6px}
-.quick-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:bold;font-size:13px;color:var(--main)}
+.quick-box{background:#f8fafc;border:1px dashed #94a3b8;border-radius:9px;padding:8px 10px}
+.quick-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:bold;font-size:12px;color:var(--main)}
 
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#102b46;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:120;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none}
-footer{text-align:center;color:#8290a0;font-size:11px;padding:20px}
-hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+.toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#102b46;color:#fff;padding:9px 15px;border-radius:9px;font-size:12.5px;z-index:120;box-shadow:0 6px 20px rgba(0,0,0,.18);display:none}
+footer{text-align:center;color:#8290a0;font-size:11px;padding:14px}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+
+@media(max-width:920px){
+  form.compact-form{grid-template-columns:repeat(2,minmax(140px,1fr))}
+  .span-2{grid-column:1/-1}
+}
 
 .print-sheet{display:none}
 @media print{
@@ -129,15 +145,15 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 }
 
 @media(max-width:680px){
-  header h1{font-size:18px}
-  main{padding:10px}
-  .card,.panel{padding:12px}
+  header h1{font-size:16px}
+  main{padding:8px}
+  .card,.panel{padding:10px}
   .table-wrap{overflow-x:visible}
-  table{min-width:0;border-collapse:separate;border-spacing:0 10px}
+  table{min-width:0;border-collapse:separate;border-spacing:0 8px}
   thead{display:none}
-  tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(16,43,70,.04)}
-  tbody td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:7px 2px;border-bottom:1px dashed #edf2f7;white-space:normal;text-align:left;font-size:13px}
-  tbody td:last-child{border-bottom:0;padding-top:10px;justify-content:flex-end;flex-wrap:wrap}
+  tbody tr{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 1px 3px rgba(16,43,70,.04)}
+  tbody td{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:5px 2px;border-bottom:1px dashed #edf2f7;white-space:normal;text-align:left;font-size:12.5px}
+  tbody td:last-child{border-bottom:0;padding-top:8px;justify-content:flex-end;flex-wrap:wrap}
   tbody td::before{content:attr(data-label);font-weight:bold;color:#566579;flex-shrink:0;text-align:right}
 }
 </style>
@@ -148,11 +164,11 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <div class="hdr-top">
     <div>
       <h1>النظام المالي للتحويلات 💼</h1>
-      <p>مزامنة سحابية مباشرة • سندات تلقائية من العمليات</p>
+      <p>مزامنة سحابية مباشرة • إدخال مضغوط • فحص أخطاء فوري</p>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <div class="sync-pill syncing" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">جاري الاتصال...</span></div>
-      <button type="button" class="ghost" id="forceSyncBtn" style="padding:6px 10px;font-size:12px">مزامنة الآن</button>
+      <button type="button" class="ghost" id="forceSyncBtn" style="padding:5px 9px;font-size:11.5px">مزامنة الآن</button>
     </div>
   </div>
 </header>
@@ -187,13 +203,14 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <h2>المشتريات والدفعات الكبيرة</h2>
   <div class="panel">
     <h3 id="batchFormTitle">تسجيل دفعة جديدة</h3>
-    <form id="batchForm">
-      <div class="field"><label>تاريخ الدفعة (يوم / شهر / سنة)</label><div class="dmy-group" data-dmy="batchDate" data-req="1"></div></div>
-      <div class="field"><label>المبلغ المدفوع بالدينار الكويتي</label><input type="number" name="kwd" id="batchKwd" min="0.001" step="0.001" required></div>
-      <div class="field"><label>المبلغ المستلم بالجنيه المصري</label><input type="number" name="egp" id="batchEgp" min="1" step="0.01" required></div>
-      <div class="field span-2"><div class="live-box" id="batchCostHelper"></div></div>
-      <div class="field span-2"><label>ملاحظات</label><input name="notes" id="batchNotes"></div>
-      <div class="actions span-2">
+    <form id="batchForm" class="compact-form">
+      <div class="field"><label>تاريخ الدفعة (ي/ش/س)</label><div class="dmy-group" data-dmy="batchDate" data-req="1"></div></div>
+      <div class="field"><label>المدفوع (د.ك)</label><input type="number" name="kwd" id="batchKwd" min="0.001" step="0.001" required></div>
+      <div class="field"><label>المستلم (ج.م)</label><input type="number" name="egp" id="batchEgp" min="1" step="0.01" required></div>
+      <div class="field"><label>ملاحظات</label><input name="notes" id="batchNotes"></div>
+      <div class="span-full"><div class="live-box" id="batchCostHelper"></div></div>
+      <div class="span-full"><div class="guard-box" id="batchGuard"></div></div>
+      <div class="actions span-full">
         <button class="primary" type="submit" id="batchSubmitBtn">حفظ الدفعة</button>
         <button type="button" class="secondary" id="batchCancelEdit" style="display:none">إلغاء التعديل</button>
       </div>
@@ -206,23 +223,25 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <h2>المبيعات وطلبات المستفيدين</h2>
   <div class="panel">
     <h3 id="saleFormTitle">تسجيل طلب جديد</h3>
-    <form id="saleForm">
-      <div class="field"><label>تاريخ الطلب (يوم / شهر / سنة)</label><div class="dmy-group" data-dmy="saleDate" data-req="1"></div></div>
-      <div class="field"><label>تاريخ الاستحقاق (افتراضي شهر)</label><div class="dmy-group" data-dmy="saleDueDate"></div></div>
+    <form id="saleForm" class="compact-form">
+      <div class="field"><label>تاريخ الطلب (ي/ش/س)</label><div class="dmy-group" data-dmy="saleDate" data-req="1"></div></div>
+      <div class="field"><label>الاستحقاق (افتراضي شهر)</label><div class="dmy-group" data-dmy="saleDueDate"></div></div>
       <div class="field">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
           <label style="margin:0">المستفيد</label>
-          <button type="button" class="ghost" id="toggleQuickClientBtn" style="padding:3px 8px;font-size:11px">+ مستفيد جديد</button>
+          <button type="button" class="ghost" id="toggleQuickClientBtn" style="padding:1px 6px;font-size:10px">+ جديد</button>
         </div>
         <select name="clientId" id="saleClient" required></select>
       </div>
-      <div class="field span-2" id="quickClientBox" style="display:none">
+      <div class="field"><label>دفعة الشراء المرتبطة</label><select name="batchId" id="saleBatch" required></select></div>
+
+      <div class="field span-full" id="quickClientBox" style="display:none">
         <div class="quick-box">
           <div class="quick-head">
             <span>إضافة مستفيد سريع وتحديده مباشرة</span>
-            <button type="button" class="ghost" id="closeQuickClientBtn" style="padding:3px 8px;font-size:11px">إغلاق</button>
+            <button type="button" class="ghost" id="closeQuickClientBtn" style="padding:2px 7px;font-size:10.5px">إغلاق</button>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px">
             <input type="text" id="qcName" placeholder="اسم المستفيد">
             <input type="text" id="qcPhone" placeholder="رقم الهاتف (مطلوب)">
             <input type="text" id="qcNotes" placeholder="ملاحظات (اختياري)">
@@ -230,15 +249,18 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
           </div>
         </div>
       </div>
-      <div class="field"><label>دفعة الشراء المرتبطة</label><select name="batchId" id="saleBatch" required></select></div>
-      <div class="field"><label>المبلغ بالجنيه المصري</label><input type="number" name="egp" id="saleEgp" min="1" step="0.01" required></div>
-      <div class="field"><label>سعر البيع لكل 1000 جنيه بالدينار</label><input type="number" name="saleRate" id="saleRate" min="0.001" step="0.001" required></div>
+
+      <div class="field"><label>المبلغ (ج.م)</label><input type="number" name="egp" id="saleEgp" min="1" step="0.01" required></div>
+      <div class="field"><label>سعر البيع / 1000 (د.ك)</label><input type="number" name="saleRate" id="saleRate" min="0.001" step="0.001" required></div>
       <div class="field"><label>نوع الطلب</label><select name="terms" id="saleTerms"><option value="cash">نقدي</option><option value="deferred">آجل</option></select></div>
-      <div class="field span-2"><div class="live-box" id="salePricingHelper"></div></div>
       <div class="field"><label>طريقة الصرف</label><select name="method" id="saleMethod"><option>كاش</option><option>محفظة إلكترونية</option><option>حساب بنكي</option><option>أكثر من طريقة</option></select></div>
-      <div class="field"><label>تفاصيل الصرف</label><textarea name="payout" id="salePayout" placeholder="مثال: 10,000 كاش و25,000 محفظة"></textarea></div>
+
+      <div class="field span-2"><label>تفاصيل الصرف</label><input name="payout" id="salePayout" placeholder="مثال: 10,000 كاش و25,000 محفظة"></div>
       <div class="field span-2"><label>ملاحظات</label><input name="notes" id="saleNotes"></div>
-      <div class="actions span-2">
+
+      <div class="span-full"><div class="live-box" id="salePricingHelper"></div></div>
+      <div class="span-full"><div class="guard-box" id="saleGuard"></div></div>
+      <div class="actions span-full">
         <button class="primary" type="submit" id="saleSubmitBtn">حفظ الطلب</button>
         <button type="button" class="secondary" id="saleCancelEdit" style="display:none">إلغاء التعديل</button>
       </div>
@@ -251,12 +273,17 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <h2>التحصيلات</h2>
   <div class="panel">
     <h3 id="collectionFormTitle">تسجيل تحصيل</h3>
-    <form id="collectionForm">
-      <div class="field"><label>تاريخ التحصيل (يوم / شهر / سنة)</label><div class="dmy-group" data-dmy="collectionDate" data-req="1"></div></div>
-      <div class="field"><label>الطلب</label><select name="saleId" id="collectionSale" required></select><div class="due-helper" id="collectionDueHelper"><span>اختر طلبًا لعرض المتبقي</span></div></div>
-      <div class="field"><label>المبلغ المحصل بالدينار</label><input type="number" name="amount" id="collectionAmount" min="0.001" step="0.001" required></div>
+    <form id="collectionForm" class="compact-form">
+      <div class="field"><label>تاريخ التحصيل (ي/ش/س)</label><div class="dmy-group" data-dmy="collectionDate" data-req="1"></div></div>
+      <div class="field">
+        <label>الطلب</label>
+        <select name="saleId" id="collectionSale" required></select>
+        <div class="due-helper" id="collectionDueHelper"><span>اختر طلبًا لعرض المتبقي</span></div>
+      </div>
+      <div class="field"><label>المبلغ المحصل (د.ك)</label><input type="number" name="amount" id="collectionAmount" min="0.001" step="0.001" required></div>
       <div class="field"><label>ملاحظات</label><input name="notes" id="collectionNotes"></div>
-      <div class="actions span-2">
+      <div class="span-full"><div class="guard-box" id="collectionGuard"></div></div>
+      <div class="actions span-full">
         <button class="primary" type="submit" id="collectionSubmitBtn">حفظ التحصيل</button>
         <button type="button" class="secondary" id="collectionCancelEdit" style="display:none">إلغاء التعديل</button>
       </div>
@@ -292,11 +319,12 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <h2>المستفيدون</h2>
   <div class="panel">
     <h3 id="clientFormTitle">إضافة مستفيد</h3>
-    <form id="clientForm">
+    <form id="clientForm" class="compact-form">
       <div class="field"><label>اسم المستفيد</label><input name="name" id="clientName" required></div>
       <div class="field"><label>رقم الهاتف — لا يتكرر</label><input name="phone" id="clientPhone" required></div>
-      <div class="field"><label>ملاحظات</label><input name="notes" id="clientNotes"></div>
-      <div class="actions span-2">
+      <div class="field span-2"><label>ملاحظات</label><input name="notes" id="clientNotes"></div>
+      <div class="span-full"><div class="guard-box" id="clientGuard"></div></div>
+      <div class="actions span-full">
         <button class="primary" type="submit" id="clientSubmitBtn">حفظ المستفيد</button>
         <button type="button" class="secondary" id="clientCancelEdit" style="display:none">إلغاء التعديل</button>
       </div>
@@ -304,7 +332,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   </div>
   <div class="panel">
     <h3>المستفيدون المسجلون</h3>
-    <div class="field" style="margin-bottom:12px"><label>بحث سريع بالاسم أو رقم الهاتف</label><input type="search" id="clientSearch" placeholder="اكتب اسم المستفيد أو رقم الهاتف..."></div>
+    <div class="field" style="margin-bottom:8px"><label>بحث سريع بالاسم أو رقم الهاتف</label><input type="search" id="clientSearch" placeholder="اكتب اسم المستفيد أو رقم الهاتف..."></div>
     <div class="table-wrap" id="clientTable"></div>
   </div>
 </section>
@@ -374,7 +402,7 @@ const egp=v=>num(v).toLocaleString("en-US",{maximumFractionDigits:2});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const el=id=>document.getElementById(id);
 
-/* --- دوال التاريخ (3 حقول: يوم / شهر / سنة) --- */
+/* --- دوال التاريخ --- */
 function buildDMYInputs(){
   document.querySelectorAll(".dmy-group").forEach(g=>{
     const req=g.dataset.req==="1"?" required":"";
@@ -412,6 +440,15 @@ function readDMY(name,required=true){
   const d=Number(dRaw),m=Number(mRaw),y=Number(yRaw);
   if(!isValidYMD(y,m,d))throw Error("أدخل تاريخًا صحيحًا (يوم / شهر / سنة)");
   return`${String(y).padStart(4,"0")}-${pad2(m)}-${pad2(d)}`;
+}
+function readDMYSoft(name){
+  const g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);
+  if(!g)return{ok:false,empty:true,iso:""};
+  const dRaw=g.querySelector(".dmy-d").value.trim(),mRaw=g.querySelector(".dmy-m").value.trim(),yRaw=g.querySelector(".dmy-y").value.trim();
+  if(!dRaw&&!mRaw&&!yRaw)return{ok:false,empty:true,iso:""};
+  const d=Number(dRaw),m=Number(mRaw),y=Number(yRaw);
+  if(!isValidYMD(y,m,d))return{ok:false,empty:false,iso:""};
+  return{ok:true,empty:false,iso:`${String(y).padStart(4,"0")}-${pad2(m)}-${pad2(d)}`};
 }
 function setDMY(name,iso){
   const g=document.querySelector(`.dmy-group[data-dmy="${name}"]`);if(!g)return;
@@ -453,8 +490,6 @@ function normalizeDb(raw){
     prefs:{...base.prefs,...(raw.prefs||{})}
   };
 }
-
-/* دمج قائمة: السحابة أساس + المحلي الأحدث فوقه + احترام Tombstones */
 function overlayList(cloudArr,localArr,tombs){
   const map=new Map(cloudArr.map(x=>[x.id,x]));
   localArr.forEach(x=>{
@@ -464,11 +499,9 @@ function overlayList(cloudArr,localArr,tombs){
   });
   return[...map.values()].filter(x=>!(tombs[x.id]&&tombs[x.id]>(x.updatedAt||0)));
 }
-/* دمج أرشيف: توحيد بدون تكرار */
 function overlayArchive(cloudArr,localArr){
   return[...new Map([...cloudArr,...localArr].map(a=>[a.item?.id||a.deletedAt,a])).values()];
 }
-/* توحيد tombstones: الأحدث لكل معرف */
 function mergeTombs(a,b){
   const out={...a};
   for(const k in b)if((b[k]||0)>(out[k]||0))out[k]=b[k];
@@ -479,6 +512,7 @@ let db=loadLocal();
 let editing={batches:null,sales:null,collections:null,clients:null};
 let filters={from:"",to:"",scope:"sales_report",clientId:""};
 let dateRangeInitialized=false,clientQuery="",isApplyingRemote=false,syncTimer=null;
+let guardConfirmed={batches:"",sales:"",collections:"",clients:""};
 
 const sbClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:10}}}):null;
 
@@ -635,6 +669,131 @@ function batchRemainingEgp(batchId,ignoreSaleId=null){
 }
 const clientTotalDue=id=>db.sales.filter(s=>s.clientId===id).reduce((a,s)=>a+due(s),0);
 
+/* --- نظام التحذير ومنع الأخطاء --- */
+function setFieldState(id,state){
+  const node=el(id);if(!node)return;
+  node.classList.remove("warn-input","err-input");
+  if(state==="err")node.classList.add("err-input");
+  if(state==="warn")node.classList.add("warn-input");
+}
+function renderGuard(boxId,errors,warnings){
+  const box=el(boxId);if(!box)return;
+  box.className="guard-box";
+  if(errors.length){
+    box.classList.add("has-err");
+    box.innerHTML=`<strong>⛔ أخطاء تمنع الحفظ:</strong><ul>${errors.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+    return;
+  }
+  if(warnings.length){
+    box.classList.add("has-warn");
+    box.innerHTML=`<strong>⚠️ تحذيرات مراجعة (تأكيد مطلوب للحفظ):</strong><ul>${warnings.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+    return;
+  }
+  box.innerHTML="";
+}
+function checkGuardSubmit(type,sig,errors,warnings){
+  if(errors.length){
+    showToast(errors[0]);
+    return false;
+  }
+  if(warnings.length&&guardConfirmed[type]!==sig){
+    guardConfirmed[type]=sig;
+    showToast("يوجد تحذير — راجع التنبيه واضغط حفظ مرة أخرى للتأكيد");
+    return false;
+  }
+  guardConfirmed[type]="";
+  return true;
+}
+
+function evaluateBatchGuard(){
+  const kwdAmt=num(el("batchKwd")?.value),egpAmt=num(el("batchEgp")?.value);
+  const dt=readDMYSoft("batchDate");
+  const errors=[],warnings=[];
+  setFieldState("batchKwd","");setFieldState("batchEgp","");
+  if(!dt.empty&&!dt.ok)errors.push("تاريخ الدفعة غير صحيح");
+  if(dt.ok&&dt.iso>todayStr())warnings.push("تاريخ الدفعة في المستقبل");
+  if(kwdAmt<0||egpAmt<0)errors.push("لا يُسمح بقيم سالبة");
+  if(editing.batches&&egpAmt>0){
+    const sold=batchSoldEgp(editing.batches);
+    if(egpAmt<sold){errors.push(`المبلغ المستلم (${egp(egpAmt)}) أقل من المبيعات المسجلة على الدفعة (${egp(sold)})`);setFieldState("batchEgp","err")}
+  }
+  if(kwdAmt>0&&egpAmt>0){
+    const rate=(kwdAmt/egpAmt)*1000;
+    const avg=avgCostRate(0,0,editing.batches);
+    if(avg>0&&Math.abs(rate-avg)/avg>0.12){
+      warnings.push(`سعر تكلفة الألف (${money(rate)}) يختلف بأكثر من 12% عن المتوسط العام (${money(avg)})`);
+      setFieldState("batchKwd","warn");
+    }
+  }
+  const sig=`${dt.iso}|${kwdAmt}|${egpAmt}|${editing.batches||""}`;
+  renderGuard("batchGuard",errors,warnings);
+  return{errors,warnings,sig};
+}
+
+function evaluateSaleGuard(){
+  const clientId=el("saleClient")?.value||"",batchId=el("saleBatch")?.value||"";
+  const egpAmt=num(el("saleEgp")?.value),rate=num(el("saleRate")?.value);
+  const dt=readDMYSoft("saleDate"),dueDt=readDMYSoft("saleDueDate");
+  const errors=[],warnings=[];
+  setFieldState("saleEgp","");setFieldState("saleRate","");setFieldState("saleClient","");
+
+  if(!dt.empty&&!dt.ok)errors.push("تاريخ الطلب غير صحيح");
+  if(dueDt.ok&&dt.ok&&dueDt.iso<dt.iso)errors.push("تاريخ الاستحقاق قبل تاريخ الطلب");
+  const c=db.clients.find(x=>x.id===clientId);
+  if(c&&c.status==="BLOCK"){errors.push("هذا المستفيد محظور (BLOCK)");setFieldState("saleClient","err")}
+  const b=db.batches.find(x=>x.id===batchId);
+  if(b&&egpAmt>0){
+    const rem=batchRemainingEgp(b.id,editing.sales);
+    if(egpAmt>rem+0.0001){errors.push(`المبلغ يتجاوز رصيد الدفعة المتبقي (${egp(rem)} ج.م)`);setFieldState("saleEgp","err")}
+  }
+  if(b&&egpAmt>0&&rate>0){
+    const bRate=batchRate(b);
+    if(rate<bRate){warnings.push(`سعر البيع (${money(rate)}) أقل من تكلفة الدفعة (${money(bRate)}) — بيع بخسارة`);setFieldState("saleRate","warn")}
+    const val=egpAmt/1000*rate;
+    if(editing.sales&&val<collected(editing.sales)-0.0001){errors.push("قيمة الطلب الجديدة أقل من المبالغ المحصلة سابقًا");setFieldState("saleEgp","err")}
+  }
+  if(clientId&&egpAmt>0&&dt.ok&&!editing.sales){
+    const dup=db.sales.find(s=>s.clientId===clientId&&s.date===dt.iso&&Math.abs(num(s.egp)-egpAmt)<0.01);
+    if(dup)warnings.push("يوجد طلب بنفس المبلغ لنفس المستفيد في نفس اليوم (احتمال تكرار)");
+  }
+  const sig=`${clientId}|${batchId}|${egpAmt}|${rate}|${dt.iso}|${dueDt.iso}|${editing.sales||""}`;
+  renderGuard("saleGuard",errors,warnings);
+  return{errors,warnings,sig};
+}
+
+function evaluateCollectionGuard(){
+  const saleId=el("collectionSale")?.value||"",amt=num(el("collectionAmount")?.value);
+  const dt=readDMYSoft("collectionDate");
+  const errors=[],warnings=[];
+  setFieldState("collectionAmount","");
+  if(!dt.empty&&!dt.ok)errors.push("تاريخ التحصيل غير صحيح");
+  const s=db.sales.find(x=>x.id===saleId);
+  if(s){
+    const maxDue=due(s,editing.collections);
+    if(maxDue<=EPS&&!editing.collections)errors.push("هذا الطلب مسدد بالكامل بالفعل");
+    if(amt>maxDue+0.0001){errors.push(`المبلغ أكبر من المتبقي على الطلب (${money(maxDue)} د.ك)`);setFieldState("collectionAmount","err")}
+    if(amt>0&&Math.abs(amt-maxDue)<EPS)warnings.push("هذا التحصيل سيقفل الطلب بالكامل");
+  }
+  const sig=`${saleId}|${amt}|${dt.iso}|${editing.collections||""}`;
+  renderGuard("collectionGuard",errors,warnings);
+  return{errors,warnings,sig};
+}
+
+function evaluateClientGuard(){
+  const name=(el("clientName")?.value||"").trim(),phone=(el("clientPhone")?.value||"").trim();
+  const errors=[],warnings=[];
+  setFieldState("clientPhone","");setFieldState("clientName","");
+  if(phone&&db.clients.some(c=>c.id!==editing.clients&&c.phone.trim()===phone)){
+    errors.push("رقم الهاتف مسجل بالفعل لمستفيد آخر");setFieldState("clientPhone","err");
+  }
+  if(name&&db.clients.some(c=>c.id!==editing.clients&&c.name.trim()===name)){
+    warnings.push("يوجد مستفيد آخر بنفس الاسم تمامًا");setFieldState("clientName","warn");
+  }
+  const sig=`${name}|${phone}|${editing.clients||""}`;
+  renderGuard("clientGuard",errors,warnings);
+  return{errors,warnings,sig};
+}
+
 /* --- المساعدات الحية --- */
 function table(h,rows,emptyMsg="لا توجد بيانات مطابقة للفلتر الحالي"){
   if(!rows.length)return`<div class="empty">${esc(emptyMsg)}</div>`;
@@ -660,6 +819,7 @@ function renderBatchCostHelper(){
     ["تكلفة الدفعة / 1000",egpAmt>0?money(rate)+" د.ك":"—"],
     ["متوسط التكلفة العام بعد الإضافة",(kwdAmt||egpAmt)?money(nextAvg)+" د.ك":"—"]
   ]);
+  evaluateBatchGuard();
 }
 
 function renderSalePricingHelper(){
@@ -675,22 +835,24 @@ function renderSalePricingHelper(){
   const remAfterCls=!b?"":afterRem<0?"bad":"good";
   el("salePricingHelper").innerHTML=liveBox([
     ["المتبقي الحالي في الدفعة",b?egp(remEgp)+" ج.م":"—",b?(remEgp>0?"good":"bad"):""],
-    ["المتبقي بعد الطلب الحالي",remAfterText,remAfterCls],
-    ["تكلفة الطلب / البيع",hasVals?money(estCost)+" / "+money(estVal)+" د.ك":"—"],
-    ["ربح البيعة وهامشها",hasVals?money(estProfit)+" د.ك ("+margin.toFixed(1)+"%)":"—",hasVals?(estProfit>=0?"good":"bad"):""]
+    ["المتبقي بعد الطلب",remAfterText,remAfterCls],
+    ["تكلفة / بيع",hasVals?money(estCost)+" / "+money(estVal)+" د.ك":"—"],
+    ["الربح والهامش",hasVals?money(estProfit)+" د.ك ("+margin.toFixed(1)+"%)":"—",hasVals?(estProfit>=0?"good":"bad"):""]
   ]);
+  evaluateSaleGuard();
 }
 
 function renderCollectionDueHelper(){
   const s=db.sales.find(x=>x.id===el("collectionSale").value),box=el("collectionDueHelper");
-  if(!s){box.innerHTML='<span>اختر طلبًا لعرض المتبقي</span>';return}
+  if(!s){box.innerHTML='<span>اختر طلبًا لعرض المتبقي</span>';evaluateCollectionGuard();return}
   const total=saleValue(s),rem=due(s,editing.collections),paidAmt=Math.max(0,total-rem);
   const entered=num(el("collectionAmount")?.value),afterRem=rem-entered;
   const remAfterHtml=afterRem<-0.0001
     ?`<span class="bad">يتجاوز المتبقي (${money(Math.abs(afterRem))} زيادة)</span>`
     :`<b class="${Math.abs(afterRem)<EPS?'good':''}">${money(Math.max(0,afterRem))}</b> د.ك`;
-  box.innerHTML=`<span>الإجمالي: <b>${money(total)}</b> | المحصّل: <b>${money(paidAmt)}</b> | المتبقي الحالي: <b>${money(rem)}</b> | الفاضل بعد التحصيل: ${remAfterHtml}</span><button type="button" class="ghost" id="fillFullDueBtn">تحصيل كامل المتبقي</button>`;
+  box.innerHTML=`<span>الإجمالي: <b>${money(total)}</b> | المحصّل: <b>${money(paidAmt)}</b> | المتبقي: <b>${money(rem)}</b> | بعد التحصيل: ${remAfterHtml}</span><button type="button" class="ghost" id="fillFullDueBtn">كامل المتبقي</button>`;
   el("fillFullDueBtn")?.addEventListener("click",()=>{el("collectionAmount").value=rem.toFixed(3);renderCollectionDueHelper()});
+  evaluateCollectionGuard();
 }
 
 function renderSelects(forceClientId=null){
@@ -707,7 +869,7 @@ function renderSelects(forceClientId=null){
   el("collectionSale").innerHTML='<option value="">اختر الطلب</option>'+saleOpts.map(s=>`<option value="${s.id}"${s.id===prevSale?" selected":""}>${esc(nameOf(db.clients,s.clientId))} — ${egp(s.egp)} ج.م — متبقي ${money(due(s,editing.collections))} د.ك</option>`).join("");
   if(el("fltClientId"))el("fltClientId").innerHTML=options(db.clients,"كل المستفيدين",filters.clientId);
   if(!el("saleRate").value&&db.prefs.lastSaleRate&&!editing.sales)el("saleRate").value=db.prefs.lastSaleRate;
-  renderBatchCostHelper();renderSalePricingHelper();renderCollectionDueHelper();
+  renderBatchCostHelper();renderSalePricingHelper();renderCollectionDueHelper();evaluateClientGuard();
 }
 
 /* --- العرض والجداول --- */
@@ -821,7 +983,6 @@ function periodText(){
   return"كامل الفترة";
 }
 const clientDisplayText=()=>filters.clientId?"مستفيد: "+nameOf(db.clients,filters.clientId):"كل المستفيدين";
-
 function batchRefLabel(batchId){
   const b=db.batches.find(x=>x.id===batchId);
   return b?`دفعة ${fmtDMY(b.date)} (${money(batchRate(b))} / 1000)`:"دفعة غير محددة";
@@ -926,7 +1087,7 @@ function composeUnifiedOutput(){
     client_sales_report:()=>{const cr=renderClientSalesReportBlock();return[{title:cr.title,html:cr.html,txt:cr.txt}]}
   };
   const sections=(builders[sc]||builders.sales_report)();
-  const bodyHtml=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h3 style="margin:0">${esc(scopeLabel(sc))}</h3><span class="badge">${esc(periodText())} — ${esc(clientDisplayText())}</span></div>`+
+  const bodyHtml=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><h3 style="margin:0">${esc(scopeLabel(sc))}</h3><span class="badge">${esc(periodText())} — ${esc(clientDisplayText())}</span></div>`+
     sections.map(s=>`<div class="sub-block"><div class="sub-block-title">${esc(s.title)}</div>${s.html}</div>`).join("");
   const fullText=`${scopeLabel(sc)} | ${periodText()} | ${clientDisplayText()}\n========================================\n`+sections.map(s=>"【 "+s.title+" 】\n"+s.txt).join("\n\n");
   const reportTitle=scopeLabel(sc)+(filters.clientId?" - "+nameOf(db.clients,filters.clientId):"");
@@ -1029,17 +1190,19 @@ function setFormMode(type,isEdit){
 
 function resetForm(type,date){
   el(formConfig[type].formId).reset();
+  guardConfirmed[type]="";
   const t=date||todayStr();
   if(type==="batches"){setDMY("batchDate",t);renderBatchCostHelper()}
   else if(type==="sales"){setDMY("saleDate",t);setDMY("saleDueDate",addOneMonthYMD(t));if(db.prefs.lastSaleRate)el("saleRate").value=db.prefs.lastSaleRate;renderSalePricingHelper()}
   else if(type==="collections"){setDMY("collectionDate",t);renderCollectionDueHelper()}
+  else if(type==="clients"){evaluateClientGuard()}
 }
 
 function cancelEdit(type){editing[type]=null;setFormMode(type,false);resetForm(type)}
 
 function startEdit(type,id){
   const item=db[type]?.find(x=>x.id===id);if(!item)return;
-  editing[type]=id;setFormMode(type,true);
+  editing[type]=id;guardConfirmed[type]="";setFormMode(type,true);
   if(type==="batches"){
     goToPage("purchases");setDMY("batchDate",item.date);el("batchKwd").value=item.kwd;el("batchEgp").value=item.egp;el("batchNotes").value=item.notes||"";
     renderBatchCostHelper();
@@ -1052,7 +1215,7 @@ function startEdit(type,id){
     goToPage("collections");renderSelects();setDMY("collectionDate",item.date);el("collectionSale").value=item.saleId;el("collectionAmount").value=item.amount;
     el("collectionNotes").value=item.notes||"";renderCollectionDueHelper();
   }else if(type==="clients"){
-    goToPage("clients");el("clientName").value=item.name;el("clientPhone").value=item.phone;el("clientNotes").value=item.notes||"";
+    goToPage("clients");el("clientName").value=item.name;el("clientPhone").value=item.phone;el("clientNotes").value=item.notes||"";evaluateClientGuard();
   }
 }
 
@@ -1123,23 +1286,30 @@ el("saveQuickClientBtn").addEventListener("click",()=>{
   }catch(err){showToast(err.message||"راجع بيانات المستفيد")}
 });
 
-function addHandler(fid,fn){
+function addHandler(fid,guardFn,fn){
   el(fid).addEventListener("submit",e=>{
     e.preventDefault();
-    try{fn(Object.fromEntries(new FormData(e.target).entries()),e.target);save(true);showToast("تم الحفظ")}
+    try{
+      const g=guardFn?guardFn():{errors:[],warnings:[],sig:""};
+      const type=fid.replace("Form","")+"s";
+      const mapType=fid==="clientForm"?"clients":fid==="batchForm"?"batches":fid==="saleForm"?"sales":"collections";
+      if(guardFn&&!checkGuardSubmit(mapType,g.sig,g.errors,g.warnings))return;
+      fn(Object.fromEntries(new FormData(e.target).entries()),e.target);
+      save(true);showToast("تم الحفظ");
+    }
     catch(err){showToast(err.message||"حدث خطأ")}
   });
 }
 
 el("forceSyncBtn").addEventListener("click",()=>pullFromCloud(true));
 
-addHandler("clientForm",(d,form)=>{
+addHandler("clientForm",evaluateClientGuard,(d,form)=>{
   const editId=editing.clients,rec=createClientRecord(d.name,d.phone,d.notes,editId);
   if(editId){const idx=db.clients.findIndex(x=>x.id===editId);if(idx>-1)db.clients[idx]={...db.clients[idx],...rec,updatedAt:Date.now()};cancelEdit("clients")}
-  else{db.clients.push(rec);form.reset()}
+  else{db.clients.push(rec);resetForm("clients")}
 });
 
-addHandler("batchForm",d=>{
+addHandler("batchForm",evaluateBatchGuard,d=>{
   const date=readDMY("batchDate");
   if(num(d.kwd)<=0||num(d.egp)<=0)throw Error("راجع المبالغ المدخلة");
   const editId=editing.batches;
@@ -1149,7 +1319,7 @@ addHandler("batchForm",d=>{
   if(editId)cancelEdit("batches");else resetForm("batches",date);
 });
 
-addHandler("saleForm",d=>{
+addHandler("saleForm",evaluateSaleGuard,d=>{
   const date=readDMY("saleDate"),dueDate=readDMY("saleDueDate",false)||addOneMonthYMD(date);
   if(dueDate<date)throw Error("تاريخ الاستحقاق لا يمكن أن يكون قبل تاريخ الطلب");
   const b=db.batches.find(x=>x.id===d.batchId);if(!b)throw Error("اختر دفعة صحيحة");
@@ -1165,7 +1335,7 @@ addHandler("saleForm",d=>{
   if(editId)cancelEdit("sales");else resetForm("sales",date);
 });
 
-addHandler("collectionForm",d=>{
+addHandler("collectionForm",evaluateCollectionGuard,d=>{
   const date=readDMY("collectionDate"),s=db.sales.find(x=>x.id===d.saleId);if(!s)throw Error("اختر طلبًا صحيحًا");
   const editId=editing.collections,maxDue=due(s,editId);
   if(num(d.amount)<=0||num(d.amount)>maxDue+0.0001)throw Error("قيمة التحصيل غير صحيحة أو أكبر من المتبقي ("+money(maxDue)+" د.ك)");
@@ -1230,6 +1400,9 @@ el("fltClientId").addEventListener("change",applyUnifiedFilters);
 });
 
 document.querySelectorAll(`.dmy-group[data-dmy="saleDate"] input`).forEach(inp=>inp.addEventListener("change",syncSaleDueDateFromSaleDate));
+document.querySelectorAll(`.dmy-group[data-dmy="batchDate"] input`).forEach(inp=>inp.addEventListener("input",evaluateBatchGuard));
+document.querySelectorAll(`.dmy-group[data-dmy="saleDate"] input,.dmy-group[data-dmy="saleDueDate"] input`).forEach(inp=>inp.addEventListener("input",evaluateSaleGuard));
+document.querySelectorAll(`.dmy-group[data-dmy="collectionDate"] input`).forEach(inp=>inp.addEventListener("input",evaluateCollectionGuard));
 el("clientSearch").addEventListener("input",e=>{clientQuery=e.target.value;renderClients()});
 
 ["batches","sales","collections","clients"].forEach(t=>{
@@ -1240,8 +1413,10 @@ el("clientSearch").addEventListener("input",e=>{clientQuery=e.target.value;rende
 ["batchKwd","batchEgp"].forEach(id=>el(id).addEventListener("input",renderBatchCostHelper));
 ["saleEgp","saleRate"].forEach(id=>el(id).addEventListener("input",renderSalePricingHelper));
 el("saleBatch").addEventListener("change",renderSalePricingHelper);
+el("saleClient").addEventListener("change",evaluateSaleGuard);
 el("collectionSale").addEventListener("change",renderCollectionDueHelper);
 el("collectionAmount").addEventListener("input",renderCollectionDueHelper);
+["clientName","clientPhone"].forEach(id=>el(id).addEventListener("input",evaluateClientGuard));
 
 document.querySelectorAll("#groupTabs .group-tab").forEach(btn=>{
   btn.addEventListener("click",()=>{const g=btn.dataset.group;applyGroupFilter(g);goToPage(g==="ops"?"home":"accounts")});
