@@ -178,7 +178,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
   <div class="hdr-top">
     <div>
       <h1>النظام المالي للتحويلات 💼</h1>
-      <p>مزامنة سحابية مباشرة • تفقيط كويتي ومصري • الأحدث أولًا • فحص تسجيل العميل</p>
+      <p>مزامنة سحابية مباشرة • تفقيط كويتي ومصري • الأحدث أولًا • كشف تحصيل للمحصّل</p>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <div class="sync-pill syncing" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">جاري الاتصال...</span></div>
@@ -247,7 +247,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
       <div class="field"><label>نوع التقرير</label><select id="fltScope">
         <option value="sales_report">📦 تقرير المبيعات والدفعات</option>
         <option value="batches_report">📥 تقرير المشتريات والأرباح</option>
-        <option value="client_sales_report">👤 تقرير مبيعات المستفيد</option>
+        <option value="client_sales_report">👤 تقرير مبيعات المستفيد (كشف محصّل)</option>
       </select></div>
       <div class="field"><label>المستفيد</label><select id="fltClientId"><option value="">كل المستفيدين</option></select></div>
     </div>
@@ -847,7 +847,6 @@ function renderClientPreview(boxId,clientId,extraText=""){
   box.innerHTML=`<div><b>المستفيد:</b> ${esc(c.name)} &nbsp;|&nbsp; <b>الهاتف:</b> <span dir="ltr">${esc(c.phone||"—")}</span> ${st}</div>${extraText?`<div>${extraText}</div>`:""}`;
 }
 
-/* ====== فحص تسجيل العميل داخل مودال المبيعات ====== */
 function renderSaleClientLookup(){
   const statusBox=el("saleClientLookupStatus");
   if(!statusBox)return;
@@ -1220,7 +1219,7 @@ function renderArchive(){
   el("archiveTable").innerHTML=table(["النوع","البيان","تاريخ العملية","أُرشف في","إجراء"],rows,"لا توجد عناصر في الأرشيف");
 }
 
-const scopeLabel=sc=>({sales_report:"تقرير المبيعات والدفعات",batches_report:"تقرير المشتريات والأرباح",client_sales_report:"تقرير مبيعات المستفيد"}[sc]||sc);
+const scopeLabel=sc=>({sales_report:"تقرير المبيعات والدفعات",batches_report:"تقرير المشتريات والأرباح",client_sales_report:"كشف تحصيل المستفيد"}[sc]||sc);
 function inDateRange(d){if(!d)return false;if(filters.from&&d<filters.from)return false;if(filters.to&&d>filters.to)return false;return true}
 function periodText(){if(filters.from&&filters.to)return`من ${fmtDMY(filters.from)} إلى ${fmtDMY(filters.to)}`;if(filters.from)return`من ${fmtDMY(filters.from)}`;if(filters.to)return`حتى ${fmtDMY(filters.to)}`;return"كامل الفترة"}
 const clientDisplayText=()=>filters.clientId?"مستفيد: "+clientLabel(filters.clientId):"كل المستفيدين";
@@ -1276,21 +1275,59 @@ function renderBatchesReportBlock(){
 function renderClientSalesReportBlock(){
   const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort(compareDesc);
   const sumEgp=list.reduce((a,s)=>a+num(s.egp),0),sumKwd=list.reduce((a,s)=>a+saleValue(s),0),sumDue=list.reduce((a,s)=>a+due(s),0),sumPaid=Math.max(0,sumKwd-sumDue);
-  const rows=list.map(s=>{const val=saleValue(s),rem=due(s),paidAmt=Math.max(0,val-rem);return[esc(fmtDMY(s.date)),esc(clientLabel(s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,`<b>${money(val)} د.ك</b>`,`<span class="good">${money(paidAmt)} د.ك</span>`,`<strong class="${rem>EPS?'bad':'good'}">${money(rem)} د.ك</strong>`,esc(batchRefLabel(s)),rowActions("sales",s.id)]});
-  const title=filters.clientId?`تقرير مبيعات المستفيد (${clientLabel(filters.clientId)})`:`تقرير مبيعات المستفيدين (${periodText()})`;
-  const txt=`${title}:\n`+list.map((s,i)=>`${i+1}. ${clientLabel(s.clientId)} | ${egp(s.egp)} ج.م | البيع: ${money(saleValue(s))} د.ك | المتبقي: ${money(due(s))} د.ك | ${batchRefLabel(s)}`).join("\n");
-  const html=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(sumEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(sumKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المحصّل</span><strong class="good">${money(sumPaid)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المتبقي</span><strong class="${sumDue>EPS?'bad':'good'}">${money(sumDue)} د.ك</strong></div></div><div class="table-wrap">${table(["التاريخ","المستفيد والهاتف","القيمة (ج.م)","القيمة (د.ك)","المحصّل","المتبقي","دفعات المشتريات","إجراء"],rows,"لا توجد مبيعات للمستفيد في الفترة المحددة")}</div>`;
-  return{html,txt,title};
+
+  const rows=list.map(s=>{
+    const val=saleValue(s),rem=due(s),paidAmt=Math.max(0,val-rem),hasDue=rem>EPS;
+    const kwdTarget=hasDue?rem:val;
+    const egpTarget=hasDue&&val>EPS?num(s.egp)*(rem/val):num(s.egp);
+    const tafLine=`<div class="note" style="margin-top:3px">تفقيط (${hasDue?"المتبقي":"الإجمالي"}): مصري: ${esc(tafkeetEgp(egpTarget))} — كويتي: ${esc(tafkeetKwd(kwdTarget))}</div>`;
+    return[
+      esc(fmtDMY(s.date)),
+      esc(clientLabel(s.clientId))+tafLine,
+      egp(s.egp)+" ج.م",
+      money(val)+" د.ك",
+      `<span class="good">${money(paidAmt)} د.ك</span>`,
+      `<strong class="${hasDue?'bad':'good'}">${money(rem)} د.ك</strong>`,
+      rowActions("sales",s.id)
+    ];
+  });
+
+  const printRows=list.map(s=>{
+    const val=saleValue(s),rem=due(s),hasDue=rem>EPS;
+    const kwdTarget=hasDue?rem:val;
+    const egpTarget=hasDue&&val>EPS?num(s.egp)*(rem/val):num(s.egp);
+    return`<tr>
+      <td>${esc(fmtDMY(s.date))}</td>
+      <td><b>${esc(clientLabel(s.clientId))}</b><div class="note">تفقيط (${hasDue?"المتبقي":"الإجمالي"}): مصري: ${esc(tafkeetEgp(egpTarget))} — كويتي: ${esc(tafkeetKwd(kwdTarget))}</div></td>
+      <td>${egp(s.egp)} ج.م</td>
+      <td><b>${money(rem)} د.ك</b></td>
+      <td></td>
+    </tr>`;
+  }).join("");
+
+  const printHtml=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المطلوب تحصيله</span><strong class="bad">${money(sumDue)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المحصّل</span><strong class="good">${money(sumPaid)} د.ك</strong></div></div><div class="note" style="margin-bottom:8px"><b>تفقيط إجمالي المتبقي:</b> ${esc(tafkeetKwd(sumDue))}</div><table><thead><tr><th>التاريخ</th><th>المستفيد والتفقيط</th><th>المبلغ (ج.م)</th><th>المتبقي (د.ك)</th><th>المستلم / توقيع</th></tr></thead><tbody>${printRows||'<tr><td colspan="5" class="empty">لا توجد معاملات</td></tr>'}</tbody></table>`;
+
+  const title=filters.clientId?`كشف تحصيل - ${clientLabel(filters.clientId)}`:`كشف تحصيل (${periodText()})`;
+  const txt=`${title}:\n`+list.map((s,i)=>{
+    const val=saleValue(s),rem=due(s),hasDue=rem>EPS;
+    const kwdTarget=hasDue?rem:val;
+    const egpTarget=hasDue&&val>EPS?num(s.egp)*(rem/val):num(s.egp);
+    return`${i+1}. ${clientLabel(s.clientId)} | المتبقي: ${money(rem)} د.ك\n   تفقيط: مصري: ${tafkeetEgp(egpTarget)} — كويتي: ${tafkeetKwd(kwdTarget)}`;
+  }).join("\n");
+
+  const html=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(sumEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(sumKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المحصّل</span><strong class="good">${money(sumPaid)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المتبقي</span><strong class="${sumDue>EPS?'bad':'good'}">${money(sumDue)} د.ك</strong></div></div><div class="tafkeet-strip" style="margin-bottom:8px"><b>تفقيط إجمالي المتبقي:</b> ${esc(tafkeetKwd(sumDue))}</div><div class="table-wrap">${table(["التاريخ","المستفيد والتفقيط","القيمة (ج.م)","القيمة (د.ك)","المحصّل","المتبقي","إجراء"],rows,"لا توجد مبيعات للمستفيد في الفترة المحددة")}</div>`;
+  return{html,txt,printHtml,title};
 }
 
 function composeUnifiedOutput(){
   const sc=filters.scope;
-  const builders={sales_report:()=>[{title:"تقرير المبيعات والدفعات",...renderSalesReportBlock()}],batches_report:()=>[{title:"تقرير المشتريات والأرباح",...renderBatchesReportBlock()}],client_sales_report:()=>{const cr=renderClientSalesReportBlock();return[{title:cr.title,html:cr.html,txt:cr.txt}]}};
+  const builders={sales_report:()=>[{title:"تقرير المبيعات والدفعات",...renderSalesReportBlock()}],batches_report:()=>[{title:"تقرير المشتريات والأرباح",...renderBatchesReportBlock()}],client_sales_report:()=>{const cr=renderClientSalesReportBlock();return[{title:cr.title,html:cr.html,txt:cr.txt,printHtml:cr.printHtml}]}};
   const sections=(builders[sc]||builders.sales_report)();
   const bodyHtml=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><h3 style="margin:0">${esc(scopeLabel(sc))}</h3><span class="badge">${esc(periodText())} — ${esc(clientDisplayText())}</span></div>`+sections.map(s=>`<div class="sub-block"><div class="sub-block-title">${esc(s.title)}</div>${s.html}</div>`).join("");
+  const printHtml=sections.map(s=>s.printHtml||`<div class="sub-block"><div class="sub-block-title">${esc(s.title)}</div>${s.html}</div>`).join("");
   const fullText=`${scopeLabel(sc)} | ${periodText()} | ${clientDisplayText()}\n========================================\n`+sections.map(s=>"【 "+s.title+" 】\n"+s.txt).join("\n\n");
   const reportTitle=scopeLabel(sc)+(filters.clientId?" - "+nameOf(db.clients,filters.clientId):"");
-  return{bodyHtml,fullText,reportTitle};
+  return{bodyHtml,printHtml,fullText,reportTitle};
 }
 
 async function shareFullText(title,text){
@@ -1444,7 +1481,7 @@ addHandler("saleForm",evaluateSaleGuard,(d)=>{
 addHandler("collectionForm",evaluateCollectionGuard,(d)=>{const date=readDMY("collectionDate"),s=db.sales.find(x=>x.id===d.saleId);if(!s)throw Error("اختر طلبًا صحيحًا");const editId=editing.collections,maxDue=due(s,editId);if(num(d.amount)<=0||num(d.amount)>maxDue+EPS)throw Error("قيمة التحصيل غير صحيحة أو أكبر من المتبقي");const payload={id:editId||uid(),date,saleId:d.saleId,amount:num(d.amount),notes:d.notes};upsert(db.collections,editId,payload);if(editId)cancelEdit("collections");else resetForm("collections",date)});
 
 el("shareUnifiedBtn").addEventListener("click",()=>{const o=composeUnifiedOutput();shareFullText(o.reportTitle,o.fullText)});
-el("printUnifiedBtn").addEventListener("click",()=>{const o=composeUnifiedOutput();printReport(o.reportTitle,o.bodyHtml)});
+el("printUnifiedBtn").addEventListener("click",()=>{const o=composeUnifiedOutput();printReport(o.reportTitle,o.printHtml)});
 el("exportCsvBtn").addEventListener("click",()=>{const tables=el("unifiedResultPanel").querySelectorAll("table");if(!tables.length)return showToast("لا يوجد جدول للتصدير");let csv="\uFEFF"+`"${scopeLabel(filters.scope)}","${periodText()}","${clientDisplayText()}"\n\n`;tables.forEach((tbl,idx)=>{if(idx>0)csv+="\n";const section=tbl.closest(".sub-block")?.querySelector(".sub-block-title")?.textContent||"";if(section)csv+=`"${section.replace(/"/g,'""')}"\n`;const headers=[...tbl.querySelectorAll("thead th")].map(th=>th.textContent.trim());csv+=headers.map(h=>`"${h.replace(/"/g,'""')}"`).join(",")+"\n";[...tbl.querySelectorAll("tbody tr")].forEach(tr=>{const cells=[...tr.querySelectorAll("td")].map(td=>{const clone=td.cloneNode(true);clone.querySelectorAll("button").forEach(b=>b.remove());return clone.textContent.trim().replace(/\s+/g," ")});csv+=cells.map(c=>`"${c.replace(/"/g,'""')}"`).join(",")+"\n"})});const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`report-${filters.scope}-${todayStr()}.csv`;a.click();URL.revokeObjectURL(a.href);showToast("تم التصدير")});
 el("settingsForm").addEventListener("submit",e=>{e.preventDefault();const pct=Math.max(0,num(el("prefMarkupPct").value));const r=num(el("prefSaleRate").value);db.prefs.markupPct=String(pct);db.prefs.lastSaleRate=r>0?String(r):"";save(true);showToast("تم حفظ الإعدادات")});
 
