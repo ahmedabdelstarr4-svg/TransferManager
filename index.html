@@ -242,8 +242,9 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
   <div class="page-head"><h2>المحاسبة والتقارير</h2></div>
   <div class="panel">
     <h3>فلتر التقارير</h3>
+    <div class="guard-box" id="filterGuard" style="margin-bottom:8px"></div>
     <div class="filter-bar">
-      <div class="field"><label>من تاريخ (افتراضي: أول معاملة)</label><div class="dmy-group" data-dmy="fltFrom"></div></div>
+      <div class="field"><label>من تاريخ (اختياري - الكل)</label><div class="dmy-group" data-dmy="fltFrom"></div></div>
       <div class="field"><label>إلى تاريخ (افتراضي: اليوم)</label><div class="dmy-group" data-dmy="fltTo"></div></div>
       <div class="field"><label>نوع التقرير</label><select id="fltScope">
         <option value="sales_report">📦 تقرير المبيعات والدفعات</option>
@@ -694,10 +695,10 @@ const statCard=(label,value,sub="")=>`<div class="card metric"><small>${label}</
 
 function syncDefaultDateRange(force=false){
   if(force||!dateRangeInitialized){
-    const dates=[...db.batches,...db.sales,...db.collections].map(x=>x.date).filter(Boolean).sort();
-    filters.from=dates[0]||todayStr();
+    filters.from="";
     filters.to=todayStr();
-    setDMY("fltFrom",filters.from);setDMY("fltTo",filters.to);
+    setDMY("fltFrom","");
+    setDMY("fltTo",filters.to);
     dateRangeInitialized=true;
   }
 }
@@ -1218,6 +1219,48 @@ function printReceipt(type,id){
   printReport("سند قبض - "+(client?.name||""),html,`<div><b>رقم السند:</b> ${esc(slipNo)}</div><div><b>التاريخ:</b> ${esc(fmtDMY(c.date))}</div>`);
 }
 
+function validateFilterDates(){
+  const gFrom=document.querySelector('.dmy-group[data-dmy="fltFrom"]');
+  const gTo=document.querySelector('.dmy-group[data-dmy="fltTo"]');
+  const errors=[];
+  const checkGroup=(g,label)=>{
+    const dRaw=g.querySelector(".dmy-d").value.trim(),mRaw=g.querySelector(".dmy-m").value.trim(),yRaw=g.querySelector(".dmy-y").value.trim();
+    g.querySelectorAll("input").forEach(i=>i.classList.remove("err-input"));
+    if(!dRaw&&!mRaw&&!yRaw)return{empty:true,ok:false,iso:""};
+    if(!dRaw||!mRaw||!yRaw){
+      errors.push(`أكمل خانات (${label}): يوم / شهر / سنة`);
+      g.querySelectorAll("input").forEach(i=>i.classList.add("err-input"));
+      return{empty:false,ok:false,iso:""};
+    }
+    const d=Number(dRaw),m=Number(mRaw),y=Number(yRaw);
+    if(!isValidYMD(y,m,d)){
+      errors.push(`تاريخ (${label}) غير صحيح: ${dRaw}/${mRaw}/${yRaw}`);
+      g.querySelectorAll("input").forEach(i=>i.classList.add("err-input"));
+      return{empty:false,ok:false,iso:""};
+    }
+    return{empty:false,ok:true,iso:`${String(y).padStart(4,"0")}-${pad2(m)}-${pad2(d)}`};
+  };
+  const fromRes=checkGroup(gFrom,"من تاريخ");
+  const toRes=checkGroup(gTo,"إلى تاريخ");
+  if(fromRes.ok&&toRes.ok&&fromRes.iso>toRes.iso){
+    errors.push("«من تاريخ» أكبر من «إلى تاريخ»");
+    gFrom.querySelectorAll("input").forEach(i=>i.classList.add("err-input"));
+    gTo.querySelectorAll("input").forEach(i=>i.classList.add("err-input"));
+  }
+  renderGuard("filterGuard",errors,[]);
+  return{errors,fromRes,toRes};
+}
+
+function applyUnifiedFilters(){
+  const v=validateFilterDates();
+  filters.scope=el("fltScope").value;
+  filters.clientId=filters.scope==="batches_report"?"":el("fltClientId").value;
+  if(v.errors.length)return;
+  filters.from=v.fromRes.ok?v.fromRes.iso:"";
+  filters.to=v.toRes.ok?v.toRes.iso:"";
+  renderAccounts();
+}
+
 function renderAccounts(){
   syncDefaultDateRange(false);
   el("fltScope").value=filters.scope;
@@ -1227,6 +1270,7 @@ function renderAccounts(){
     if(isBatchesScope)filters.clientId="";
     el("fltClientId").value=filters.clientId;
   }
+  validateFilterDates();
   el("unifiedResultPanel").innerHTML=composeUnifiedOutput().bodyHtml;
 }
 
@@ -1362,25 +1406,13 @@ el("exportCsvBtn").addEventListener("click",()=>{
 });
 el("settingsForm").addEventListener("submit",e=>{e.preventDefault();const pct=Math.max(0,num(el("prefMarkupPct").value)),r=num(el("prefSaleRate").value);db.prefs.markupPct=String(pct);db.prefs.lastSaleRate=r>0?String(r):"";save(true);showToast("تم حفظ الإعدادات")});
 
-function applyUnifiedFilters(){
-  try{
-    filters.from=readDMY("fltFrom",false);filters.to=readDMY("fltTo",false);
-    if(filters.from&&filters.to&&filters.from>filters.to)throw Error("تاريخ البداية أكبر من تاريخ النهاية");
-    filters.scope=el("fltScope").value;
-    filters.clientId=filters.scope==="batches_report"?"":el("fltClientId").value;
-    renderAccounts();
-  }catch(err){showToast(err.message||"تاريخ غير صحيح")}
-}
 el("resetFilterBtn").addEventListener("click",()=>{filters.clientId="";dateRangeInitialized=false;syncDefaultDateRange(true);applyUnifiedFilters();showToast("تمت إعادة ضبط الفلتر")});
 el("fltScope").addEventListener("change",applyUnifiedFilters);
 el("fltClientId").addEventListener("change",applyUnifiedFilters);
 ["fltFrom","fltTo"].forEach(n=>{
   document.querySelectorAll(`.dmy-group[data-dmy="${n}"] input`).forEach(inp=>{
-    inp.addEventListener("input",()=>{
-      const g=document.querySelector(`.dmy-group[data-dmy="${n}"]`);
-      const d=g.querySelector(".dmy-d").value.trim(),m=g.querySelector(".dmy-m").value.trim(),y=g.querySelector(".dmy-y").value.trim();
-      if((d&&m&&y.length===4)||(!d&&!m&&!y))applyUnifiedFilters();
-    });
+    inp.addEventListener("input",applyUnifiedFilters);
+    inp.addEventListener("change",applyUnifiedFilters);
   });
 });
 
