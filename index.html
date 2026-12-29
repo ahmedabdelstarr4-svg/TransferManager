@@ -79,6 +79,7 @@ button{font:inherit;cursor:pointer}
 .lock-banner.show{display:block}
 
 .client-strip{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:12px;color:#102b46;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tafkeet-strip{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px;font-size:11.5px;color:#78350f;line-height:1.5}
 
 .table-wrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:620px;font-size:12.5px}
@@ -177,7 +178,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
   <div class="hdr-top">
     <div>
       <h1>النظام المالي للتحويلات 💼</h1>
-      <p>مزامنة سحابية مباشرة • هامش افتراضي 5% • استكمال تلقائي للدفعات في الملاحظات</p>
+      <p>مزامنة سحابية مباشرة • تفقيط كويتي ومصري • الأحدث أولًا • فحص تسجيل العميل</p>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <div class="sync-pill syncing" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">جاري الاتصال...</span></div>
@@ -206,8 +207,8 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
   <div class="page-head"><h2>لوحة التحكم</h2></div>
   <div class="grid" id="dashboard"></div>
   <div class="stack-col">
-    <div class="panel"><h3>آخر العمليات</h3><div class="table-wrap" id="latest"></div></div>
-    <div class="panel"><h3>سجل المدفوعات (التحصيلات)</h3><div class="table-wrap" id="homePayments"></div></div>
+    <div class="panel"><h3>آخر العمليات (الأحدث أولًا)</h3><div class="table-wrap" id="latest"></div></div>
+    <div class="panel"><h3>سجل المدفوعات (الأحدث أولًا)</h3><div class="table-wrap" id="homePayments"></div></div>
   </div>
   <div class="note">البيانات متزامنة سحابيًا عبر Supabase مع حفظ احتياطي محلي مؤقت على الجهاز.</div>
 </section>
@@ -217,7 +218,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
     <h2>المشتريات والدفعات الكبيرة</h2>
     <button type="button" class="plus-btn" data-open-modal="batches" title="إضافة دفعة جديدة">+</button>
   </div>
-  <div class="panel"><h3>سجل الدفعات</h3><div class="table-wrap" id="batchTable"></div></div>
+  <div class="panel"><h3>سجل الدفعات (الأحدث أولًا)</h3><div class="table-wrap" id="batchTable"></div></div>
 </section>
 
 <section id="sales" class="page">
@@ -225,7 +226,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
     <h2>المبيعات وطلبات المستفيدين</h2>
     <button type="button" class="plus-btn" data-open-modal="sales" title="إضافة طلب جديد">+</button>
   </div>
-  <div class="panel"><h3>سجل المبيعات</h3><div class="table-wrap" id="salesTable"></div></div>
+  <div class="panel"><h3>سجل المبيعات (الأحدث أولًا)</h3><div class="table-wrap" id="salesTable"></div></div>
 </section>
 
 <section id="collections" class="page">
@@ -233,7 +234,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
     <h2>التحصيلات</h2>
     <button type="button" class="plus-btn" data-open-modal="collections" title="إضافة تحصيل جديد">+</button>
   </div>
-  <div class="panel"><h3>سجل التحصيلات</h3><div class="table-wrap" id="collectionTable"></div></div>
+  <div class="panel"><h3>سجل التحصيلات (الأحدث أولًا)</h3><div class="table-wrap" id="collectionTable"></div></div>
 </section>
 
 <section id="accounts" class="page">
@@ -316,6 +317,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
       <div class="field"><label>المستلم (ج.م)</label><input type="number" name="egp" id="batchEgp" min="1" step="0.01" required></div>
       <div class="field"><label>ملاحظات</label><input name="notes" id="batchNotes"></div>
       <div class="span-full"><div class="live-box" id="batchCostHelper"></div></div>
+      <div class="span-full"><div class="tafkeet-strip" id="batchTafkeet">التفقيط: —</div></div>
       <div class="span-full"><div class="guard-box" id="batchGuard"></div></div>
       <div class="actions span-full">
         <button class="primary" type="submit" id="batchSubmitBtn">حفظ الدفعة</button>
@@ -326,6 +328,11 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
     <form id="saleForm" class="compact-form" style="display:none">
       <div class="field"><label>تاريخ الطلب (ي/ش/س)</label><div class="dmy-group" data-dmy="saleDate" data-req="1"></div></div>
       <div class="field"><label>الاستحقاق (افتراضي شهر)</label><div class="dmy-group" data-dmy="saleDueDate"></div></div>
+      <div class="field span-2">
+        <label>بحث للتحقق من تسجيل العميل (اسم أو هاتف)</label>
+        <input type="search" id="saleClientLookup" placeholder="اكتب اسم العميل أو رقمه للتأكد هل هو مسجل أم لا...">
+        <div class="due-helper" id="saleClientLookupStatus"><span>اكتب اسمًا أو رقمًا للتحقق</span></div>
+      </div>
       <div class="field">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
           <label style="margin:0">المستفيد</label>
@@ -334,7 +341,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
         <select name="clientId" id="saleClient" required></select>
       </div>
       <div class="field"><label>دفعة الشراء المرتبطة</label><select name="batchId" id="saleBatch" required></select></div>
-      <div class="field span-full" id="saleClientPreviewWrap"><div class="client-strip" id="saleClientPreview">اختر مستفيدًا لعرض الاسم ورقم الهاتف</div></div>
+      <div class="field span-2" id="saleClientPreviewWrap"><div class="client-strip" id="saleClientPreview">اختر مستفيدًا لعرض الاسم ورقم الهاتف</div></div>
       <div class="field span-full" id="quickClientBox" style="display:none">
         <div class="quick-box">
           <div class="quick-head">
@@ -356,6 +363,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
       <div class="field span-2"><label>تفاصيل الصرف</label><input name="payout" id="salePayout" placeholder="مثال: 10,000 كاش و25,000 محفظة"></div>
       <div class="field span-2"><label>ملاحظات</label><input name="notes" id="saleNotes"></div>
       <div class="span-full"><div class="live-box" id="salePricingHelper"></div></div>
+      <div class="span-full"><div class="tafkeet-strip" id="saleTafkeet">التفقيط: —</div></div>
       <div class="span-full"><div class="guard-box" id="saleGuard"></div></div>
       <div class="actions span-full">
         <button class="primary" type="submit" id="saleSubmitBtn">حفظ الطلب</button>
@@ -373,6 +381,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
       <div class="field"><label>المبلغ المحصل (د.ك)</label><input type="number" name="amount" id="collectionAmount" min="0.001" step="0.001" required></div>
       <div class="field"><label>ملاحظات</label><input name="notes" id="collectionNotes"></div>
       <div class="span-full"><div class="client-strip" id="collectionClientPreview">اختر طلبًا لعرض اسم ورقم المستفيد</div></div>
+      <div class="span-full"><div class="tafkeet-strip" id="collectionTafkeet">التفقيط: —</div></div>
       <div class="span-full"><div class="guard-box" id="collectionGuard"></div></div>
       <div class="actions span-full">
         <button class="primary" type="submit" id="collectionSubmitBtn">حفظ التحصيل</button>
@@ -428,6 +437,63 @@ const money=v=>num(v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFra
 const egp=v=>num(v).toLocaleString("en-US",{maximumFractionDigits:2});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const el=id=>document.getElementById(id);
+const compareDesc=(a,b)=>String(b.date||"").localeCompare(String(a.date||""))||((b.updatedAt||0)-(a.updatedAt||0));
+
+/* ====== التفقيط العربي (كويتي ومصري) ====== */
+function intToArabicWords(n){
+  n=Math.floor(Math.abs(Number(n)||0));
+  if(n===0)return"صفر";
+  const ones=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
+  const teens=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+  const tens=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+  const hundreds=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+  function under1000(x){
+    const parts=[];
+    const h=Math.floor(x/100),r=x%100;
+    if(h)parts.push(hundreds[h]);
+    if(r>0){
+      if(r<10)parts.push(ones[r]);
+      else if(r<20)parts.push(teens[r-10]);
+      else{
+        const u=r%10,t=Math.floor(r/10);
+        if(u)parts.push(`${ones[u]} و${tens[t]}`);
+        else parts.push(tens[t]);
+      }
+    }
+    return parts.join(" و");
+  }
+  function scaleWord(cnt,sg,dual,pl,gen){
+    if(cnt===1)return sg;
+    if(cnt===2)return dual;
+    if(cnt>=3&&cnt<=10)return pl;
+    return gen;
+  }
+  const parts=[];
+  const billions=Math.floor(n/1e9);n%=1e9;
+  const millions=Math.floor(n/1e6);n%=1e6;
+  const thousands=Math.floor(n/1e3);n%=1e3;
+  if(billions)parts.push(billions===1?"مليار":billions===2?"ملياران":`${under1000(billions)} ${scaleWord(billions,"مليار","ملياران","مليارات","مليار")}`);
+  if(millions)parts.push(millions===1?"مليون":millions===2?"مليونان":`${under1000(millions)} ${scaleWord(millions,"مليون","مليونان","ملايين","مليون")}`);
+  if(thousands)parts.push(thousands===1?"ألف":thousands===2?"ألفان":`${under1000(thousands)} ${scaleWord(thousands,"ألف","ألفان","آلاف","ألف")}`);
+  if(n)parts.push(under1000(n));
+  return parts.join(" و");
+}
+function tafkeetKwd(val){
+  const v=Math.max(0,num(val));
+  const whole=Math.floor(v+1e-9);
+  const fils=Math.round((v-whole)*1000);
+  const mainTxt=`${intToArabicWords(whole)} ${whole===1?"دينار كويتي":whole===2?"ديناران كويتيان":"دنانير كويتية"}`;
+  if(!fils)return`فقط ${mainTxt} لا غير`;
+  return`فقط ${mainTxt} و${intToArabicWords(fils)} ${fils===1?"فلس":fils===2?"فلسان":"فلوس"} لا غير`;
+}
+function tafkeetEgp(val){
+  const v=Math.max(0,num(val));
+  const whole=Math.floor(v+1e-9);
+  const piasters=Math.round((v-whole)*100);
+  const mainTxt=`${intToArabicWords(whole)} ${whole===1?"جنيه مصري":whole===2?"جنيهان مصريان":"جنيهات مصرية"}`;
+  if(!piasters)return`فقط ${mainTxt} لا غير`;
+  return`فقط ${mainTxt} و${intToArabicWords(piasters)} ${piasters===1?"قرش":piasters===2?"قرشان":"قروش"} لا غير`;
+}
 
 function buildDMYInputs(){
   document.querySelectorAll(".dmy-group").forEach(g=>{
@@ -537,7 +603,7 @@ let db=loadLocal();
 let editing={batches:null,sales:null,collections:null,clients:null};
 let activeModalType=null;
 let filters={from:"",to:"",scope:"sales_report",clientId:""};
-let dateRangeInitialized=false,clientQuery="",isApplyingRemote=false,syncTimer=null;
+let dateRangeInitialized=false,clientQuery="",saleClientQuery="",isApplyingRemote=false,syncTimer=null;
 let guardConfirmed={batches:"",sales:"",collections:"",clients:""};
 let saleRateManuallyEdited=false;
 
@@ -697,7 +763,7 @@ function avgCostRate(extraK=0,extraE=0,excludeId=null){
   return e>0?(k/e)*1000:0;
 }
 
-/* ====== منطق التوزيع التلقائي من الدفعات السابقة (FIFO + الدفعة المختارة) ====== */
+/* ====== التوزيع التلقائي من الدفعات السابقة (FIFO + الدفعة المختارة) ====== */
 function saleSoldInBatch(batchId,ignoreSaleId=null){
   let sum=0;
   for(const s of db.sales){
@@ -723,23 +789,12 @@ function isBatchLocked(batchId){
   return batchRemainingEgp(batchId)<=EPS||saleSoldInBatch(batchId)>0;
 }
 
-/**
- * يوزع مبلغ المعاملة (egpAmount) بدءًا من الدفعة المختارة (primaryBatchId)
- * وإذا لم تكفِ، يستكمل من الدفعات الأقدم (السابقة في التاريخ/الترتيب) ذات الرصيد المتبقي.
- */
 function planSaleAllocations(primaryBatchId,egpAmount,ignoreSaleId=null){
   const needed=Math.max(0,num(egpAmount));
   if(needed<=0)return{allocations:[],shortfall:0,totalCostKwd:0,usedFallback:false};
-
-  const ordered=[...db.batches].sort((a,b)=>{
-    const dCmp=String(a.date||"").localeCompare(String(b.date||""));
-    if(dCmp!==0)return dCmp;
-    return db.batches.indexOf(a)-db.batches.indexOf(b);
-  });
-
+  const ordered=[...db.batches].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))||(db.batches.indexOf(a)-db.batches.indexOf(b)));
   const primary=ordered.find(b=>b.id===primaryBatchId);
   const candidates=primary?[primary,...ordered.filter(b=>b.id!==primaryBatchId)]:ordered;
-
   let remNeeded=needed;
   const allocations=[];
   for(const b of candidates){
@@ -748,27 +803,21 @@ function planSaleAllocations(primaryBatchId,egpAmount,ignoreSaleId=null){
     if(avail<=EPS)continue;
     const take=Math.min(avail,remNeeded);
     const rate=batchRate(b);
-    const costKwd=(take/1000)*rate;
-    allocations.push({batchId:b.id,batchDate:b.date,egp:take,costRate:rate,costKwd});
+    allocations.push({batchId:b.id,batchDate:b.date,egp:take,costRate:rate,costKwd:(take/1000)*rate});
     remNeeded-=take;
   }
-
-  const shortfall=remNeeded>EPS?remNeeded:0;
-  const totalCostKwd=allocations.reduce((a,x)=>a+num(x.costKwd),0);
-  const usedFallback=allocations.some(x=>x.batchId!==primaryBatchId);
-  return{allocations,shortfall,totalCostKwd,usedFallback};
+  return{
+    allocations,
+    shortfall:remNeeded>EPS?remNeeded:0,
+    totalCostKwd:allocations.reduce((a,x)=>a+num(x.costKwd),0),
+    usedFallback:allocations.some(x=>x.batchId!==primaryBatchId)
+  };
 }
 
 function buildAutoAllocationNote(allocations){
   if(!Array.isArray(allocations)||allocations.length<=1)return"";
-  const parts=allocations.map(al=>{
-    const b=db.batches.find(x=>x.id===al.batchId);
-    const d=fmtDMY(b?.date||al.batchDate);
-    return `${egp(al.egp)} ج.م من دفعة ${d}`;
-  });
-  return `توزيع الدفعات: ${parts.join(" + ")}`;
+  return`توزيع الدفعات: ${allocations.map(al=>{const b=db.batches.find(x=>x.id===al.batchId);return`${egp(al.egp)} ج.م من دفعة ${fmtDMY(b?.date||al.batchDate)}`}).join(" + ")}`;
 }
-
 function mergeNotesWithAllocation(userNotes,allocations){
   const clean=String(userNotes||"").replace(/\s*\|\s*توزيع الدفعات:.*$/,"").replace(/^توزيع الدفعات:.*$/,"").trim();
   const autoNote=buildAutoAllocationNote(allocations);
@@ -778,9 +827,7 @@ function mergeNotesWithAllocation(userNotes,allocations){
 
 const saleValue=s=>typeof s.saleTotalKwd==="number"?num(s.saleTotalKwd):num(s.egp)/1000*num(s.saleRate);
 function saleCost(s){
-  if(Array.isArray(s.allocations)&&s.allocations.length){
-    return s.allocations.reduce((a,x)=>a+num(x.costKwd),0);
-  }
+  if(Array.isArray(s.allocations)&&s.allocations.length)return s.allocations.reduce((a,x)=>a+num(x.costKwd),0);
   if(typeof s.batchCostKwd==="number")return num(s.batchCostKwd);
   return num(s.egp)/1000*batchRate(db.batches.find(x=>x.id===s.batchId));
 }
@@ -800,6 +847,32 @@ function renderClientPreview(boxId,clientId,extraText=""){
   box.innerHTML=`<div><b>المستفيد:</b> ${esc(c.name)} &nbsp;|&nbsp; <b>الهاتف:</b> <span dir="ltr">${esc(c.phone||"—")}</span> ${st}</div>${extraText?`<div>${extraText}</div>`:""}`;
 }
 
+/* ====== فحص تسجيل العميل داخل مودال المبيعات ====== */
+function renderSaleClientLookup(){
+  const statusBox=el("saleClientLookupStatus");
+  if(!statusBox)return;
+  const q=saleClientQuery.trim().toLowerCase();
+  if(!q){statusBox.innerHTML='<span>اكتب اسمًا أو رقمًا للتحقق</span>';return}
+  const matches=db.clients.filter(c=>c.name.toLowerCase().includes(q)||String(c.phone||"").toLowerCase().includes(q));
+  if(matches.length){
+    const first=matches[0];
+    const bal=clientTotalDue(first.id);
+    statusBox.innerHTML=`<span class="good">✔ مسجل (${matches.length}): <b>${esc(first.name)}</b> — ${esc(first.phone)} — متبقي ${money(bal)} د.ك</span><button type="button" class="ghost" id="pickMatchedClientBtn">اختيار</button>`;
+    el("pickMatchedClientBtn")?.addEventListener("click",()=>{
+      el("saleClient").value=first.id;
+      renderSalePricingHelper();
+    });
+  }else{
+    statusBox.innerHTML=`<span class="bad">✘ غير مسجل في النظام</span><button type="button" class="primary" id="openQuickFromLookupBtn">إضافة سريع</button>`;
+    el("openQuickFromLookupBtn")?.addEventListener("click",()=>{
+      el("quickClientBox").style.display="block";
+      if(/^[\d+\-\s]+$/.test(saleClientQuery.trim()))el("qcPhone").value=saleClientQuery.trim();
+      else el("qcName").value=saleClientQuery.trim();
+      el("qcName").focus();
+    });
+  }
+}
+
 function openEntryModal(type,editId=null){
   activeModalType=type;
   ["batches","sales","collections","clients"].forEach(t=>{
@@ -814,12 +887,12 @@ function openEntryModal(type,editId=null){
       setDMY("batchDate",item.date);el("batchKwd").value=item.kwd;el("batchEgp").value=item.egp;el("batchNotes").value=item.notes||"";
       applyBatchLockState(item.id);renderBatchCostHelper();
     }else if(type==="sales"){
-      saleRateManuallyEdited=true;
+      saleRateManuallyEdited=true;saleClientQuery="";el("saleClientLookup").value="";
       renderSelects(item.clientId,item.batchId);setDMY("saleDate",item.date);setDMY("saleDueDate",saleDueDate(item));
       el("saleClient").value=item.clientId;el("saleBatch").value=item.batchId;el("saleEgp").value=item.egp;el("saleRate").value=item.saleRate;
       el("saleTerms").value=item.terms||"cash";el("saleMethod").value=item.method||"كاش";el("salePayout").value=item.payout||"";
       el("saleNotes").value=String(item.notes||"").replace(/\s*\|\s*توزيع الدفعات:.*$/,"").trim();
-      renderSalePricingHelper();
+      renderSalePricingHelper();renderSaleClientLookup();
     }else if(type==="collections"){
       renderSelects(null,null,item.saleId);setDMY("collectionDate",item.date);el("collectionSale").value=item.saleId;el("collectionAmount").value=item.amount;
       el("collectionNotes").value=item.notes||"";renderCollectionDueHelper();
@@ -900,8 +973,7 @@ function evaluateSaleGuard(){
   if(egpAmt>0){
     const plan=planSaleAllocations(batchId,egpAmt,editing.sales);
     if(plan.shortfall>EPS){
-      const totalAvail=totalRemainingBatchesEgp(editing.sales);
-      errors.push(`المبلغ يتجاوز إجمالي أرصدة الدفعات المتاحة (${egp(totalAvail)} ج.م)`);
+      errors.push(`المبلغ يتجاوز إجمالي أرصدة الدفعات المتاحة (${egp(totalRemainingBatchesEgp(editing.sales))} ج.م)`);
       setFieldState("saleEgp","err");
     }else if(plan.usedFallback){
       warnings.push(`رصيد الدفعة المختارة غير كافٍ — سيتم الاستكمال تلقائيًا وتسجيله في الملاحظات (${buildAutoAllocationNote(plan.allocations)})`);
@@ -978,6 +1050,7 @@ function renderBatchCostHelper(){
     ["سعر البيع الافتراضي (+ "+pct+"%)",egpAmt>0?money(rate*markupFactor())+" د.ك":"—","good"],
     ["متوسط التكلفة العام بعد الإضافة",(kwdAmt||egpAmt)?money(nextAvg)+" د.ك":"—"]
   ]);
+  el("batchTafkeet").innerHTML=`<b>التفقيط:</b> كويتي: ${esc(tafkeetKwd(kwdAmt))} &nbsp;|&nbsp; مصري: ${esc(tafkeetEgp(egpAmt))}`;
   evaluateBatchGuard();
 }
 
@@ -1007,21 +1080,22 @@ function renderSalePricingHelper(){
     ["تكلفة / بيع",hasVals?money(estCost)+" / "+money(estVal)+" د.ك":"—"],
     ["الربح والهامش",hasVals?money(estProfit)+" د.ك ("+margin.toFixed(1)+"%)":"—",hasVals?(estProfit>=0?"good":"bad"):""]
   ]);
+  el("saleTafkeet").innerHTML=`<b>التفقيط:</b> مصري: ${esc(tafkeetEgp(egpAmt))} &nbsp;|&nbsp; كويتي: ${esc(tafkeetKwd(estVal))}`;
   evaluateSaleGuard();
 }
 
 function renderCollectionDueHelper(){
   const s=db.sales.find(x=>x.id===el("collectionSale").value),box=el("collectionDueHelper");
+  const amt=num(el("collectionAmount")?.value);
+  el("collectionTafkeet").innerHTML=`<b>التفقيط:</b> ${esc(tafkeetKwd(amt))}`;
   if(!s){
     box.innerHTML='<span>اختر طلبًا لعرض المتبقي</span>';
     renderClientPreview("collectionClientPreview","");
     evaluateCollectionGuard();
     return;
   }
-  const c=clientById(s.clientId);
   renderClientPreview("collectionClientPreview",s.clientId,`<span><b>الطلب:</b> ${egp(s.egp)} ج.م — استحقاق ${esc(fmtDMY(saleDueDate(s)))}</span>`);
-  const total=saleValue(s),rem=due(s,editing.collections),paidAmt=Math.max(0,total-rem);
-  const entered=num(el("collectionAmount")?.value),afterRem=rem-entered;
+  const total=saleValue(s),rem=due(s,editing.collections),paidAmt=Math.max(0,total-rem),afterRem=rem-amt;
   const remAfterHtml=afterRem<-EPS
     ?`<span class="bad">يتجاوز المتبقي (${money(Math.abs(afterRem))} زيادة)</span>`
     :`<b class="${Math.abs(afterRem)<EPS?'good':''}">${money(Math.max(0,afterRem))}</b> د.ك`;
@@ -1037,16 +1111,16 @@ function renderSelects(forceClientId=null,forceBatchId=null,forceSaleId=null){
   const prevSale=forceSaleId||el("collectionSale").value||"";
   const clientsList=db.clients.filter(x=>x.status!=="BLOCK"||(editingSaleObj&&editingSaleObj.clientId===x.id));
   el("saleClient").innerHTML=options(clientsList,"اختر المستفيد",prevClient);
-  const availBatches=db.batches.filter(b=>batchRemainingEgp(b.id,editing.sales)>EPS||(editingSaleObj&&editingSaleObj.batchId===b.id));
+  const availBatches=[...db.batches].sort(compareDesc).filter(b=>batchRemainingEgp(b.id,editing.sales)>EPS||(editingSaleObj&&editingSaleObj.batchId===b.id));
   el("saleBatch").innerHTML='<option value="">اختر الدفعة</option>'+availBatches.map(b=>{
     const rem=batchRemainingEgp(b.id,editing.sales);
     return`<option value="${b.id}"${b.id===prevBatch?" selected":""}>${esc(fmtDMY(b.date))} — فاضل ${egp(rem)} ج.م (تكلفة ${money(batchRate(b))} / 1000)</option>`;
   }).join("");
-  const saleOpts=db.sales.filter(s=>due(s,editing.collections)>EPS||s.id===editing.collections);
+  const saleOpts=[...db.sales].sort(compareDesc).filter(s=>due(s,editing.collections)>EPS||s.id===editing.collections);
   el("collectionSale").innerHTML='<option value="">اختر الطلب</option>'+saleOpts.map(s=>`<option value="${s.id}"${s.id===prevSale?" selected":""}>${esc(clientLabel(s.clientId))} — ${egp(s.egp)} ج.م — متبقي ${money(due(s,editing.collections))} د.ك</option>`).join("");
   if(el("fltClientId"))el("fltClientId").innerHTML=options(db.clients,"كل المستفيدين",filters.clientId);
   if(!editing.sales&&!saleRateManuallyEdited)applyDefaultSaleRateFromSelectedBatch(false);
-  renderBatchCostHelper();renderSalePricingHelper();renderCollectionDueHelper();evaluateClientGuard();
+  renderBatchCostHelper();renderSalePricingHelper();renderCollectionDueHelper();renderSaleClientLookup();evaluateClientGuard();
 }
 
 function renderDashboard(){
@@ -1064,13 +1138,13 @@ function renderDashboard(){
   ].join("");
 
   const latest=[
-    ...db.sales.map(x=>({date:x.date,label:"طلب بيع — "+clientLabel(x.clientId),value:money(saleValue(x))+" د.ك"})),
-    ...db.batches.map(x=>({date:x.date,label:"دفعة شراء",value:money(x.kwd)+" د.ك"})),
-    ...db.collections.map(x=>({date:x.date,label:"تحصيل — "+clientLabel(db.sales.find(s=>s.id===x.saleId)?.clientId),value:money(x.amount)+" د.ك"}))
-  ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
+    ...db.sales.map(x=>({date:x.date,updatedAt:x.updatedAt||0,label:"طلب بيع — "+clientLabel(x.clientId),value:money(saleValue(x))+" د.ك"})),
+    ...db.batches.map(x=>({date:x.date,updatedAt:x.updatedAt||0,label:"دفعة شراء",value:money(x.kwd)+" د.ك"})),
+    ...db.collections.map(x=>({date:x.date,updatedAt:x.updatedAt||0,label:"تحصيل — "+clientLabel(db.sales.find(s=>s.id===x.saleId)?.clientId),value:money(x.amount)+" د.ك"}))
+  ].sort(compareDesc).slice(0,7);
   el("latest").innerHTML=table(["التاريخ","العملية","المبلغ"],latest.map(x=>[esc(fmtDMY(x.date)),esc(x.label),x.value]));
 
-  const recentPayments=[...db.collections].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(c=>{
+  const recentPayments=[...db.collections].sort(compareDesc).slice(0,8).map(c=>{
     const s=db.sales.find(x=>x.id===c.saleId);
     return [esc(fmtDMY(c.date)),esc(clientLabel(s?.clientId)),money(c.amount)+" د.ك",esc(c.notes||"—")];
   });
@@ -1085,7 +1159,8 @@ const rowActions=(type,id,extra="",lockEdit=false)=>{
 };
 
 function renderBatches(){
-  el("batchTable").innerHTML=table(["التاريخ","المشتريات د.ك","المستلم ج.م","تكلفة/1000","بيع افتراضي (+5%)","المتبقي ج.م","الحالة","ملاحظات","إجراء"],db.batches.map(b=>{
+  const list=[...db.batches].sort(compareDesc);
+  el("batchTable").innerHTML=table(["التاريخ","المشتريات د.ك","المستلم ج.م","تكلفة/1000","بيع افتراضي (+5%)","المتبقي ج.م","الحالة","ملاحظات","إجراء"],list.map(b=>{
     const sold=batchSoldEgp(b.id),rem=Math.max(0,num(b.egp)-sold),locked=isBatchLocked(b.id);
     const statusBadge=locked?'<span class="badge badge-lock">مقفولة</span>':'<span class="badge badge-good">نشطة</span>';
     return [esc(fmtDMY(b.date)),money(b.kwd),egp(b.egp),money(batchRate(b)),money(defaultSaleRateFromBatch(b)),`<b>${egp(rem)} ج.م</b>`,statusBadge,esc(b.notes||"—"),rowActions("batches",b.id,"",locked)];
@@ -1093,8 +1168,8 @@ function renderBatches(){
 }
 
 function renderSales(){
-  const now=todayStr();
-  el("salesTable").innerHTML=table(["التاريخ","الاستحقاق","المستفيد والهاتف","المبلغ ج.م","البيع/1000","البيع د.ك","ربح البيعة","المتبقي د.ك","النوع","ملاحظات","إجراء"],db.sales.map(s=>{
+  const now=todayStr(),list=[...db.sales].sort(compareDesc);
+  el("salesTable").innerHTML=table(["التاريخ","الاستحقاق","المستفيد والهاتف","المبلغ ج.م","البيع/1000","البيع د.ك","ربح البيعة","المتبقي د.ك","النوع","ملاحظات","إجراء"],list.map(s=>{
     const pr=saleProfit(s),mg=saleMargin(s),rem=due(s),dDate=saleDueDate(s);
     const overdueDays=rem>EPS&&dDate<now?daysBetweenYMD(dDate,now):0;
     const dueCell=overdueDays>0?`<span class="bad">${esc(fmtDMY(dDate))} (${overdueDays}ي)</span>`:esc(fmtDMY(dDate));
@@ -1103,7 +1178,8 @@ function renderSales(){
 }
 
 function renderCollections(){
-  el("collectionTable").innerHTML=table(["التاريخ","المستفيد والهاتف","المبلغ","ملاحظات","إجراء"],db.collections.map(c=>{
+  const list=[...db.collections].sort(compareDesc);
+  el("collectionTable").innerHTML=table(["التاريخ","المستفيد والهاتف","المبلغ","ملاحظات","إجراء"],list.map(c=>{
     const s=db.sales.find(x=>x.id===c.saleId);
     const slipBtn=`<button type="button" class="ghost" data-action="print-receipt" data-type="collections" data-id="${c.id}">🖨️ سند</button> `;
     return [esc(fmtDMY(c.date)),esc(clientLabel(s?.clientId)),money(c.amount)+" د.ك",esc(c.notes||"—"),rowActions("collections",c.id,slipBtn)];
@@ -1130,7 +1206,7 @@ function isItemLinked(type,id){
 function renderArchive(){
   if(!el("archiveTable"))return;
   const labels={batches:"دفعة شراء",sales:"طلب بيع",collections:"تحصيل",clients:"مستفيد"};
-  const rows=db.archived.map((a,i)=>{
+  const rows=[...db.archived].sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0)).map((a,i)=>{
     const item=a.item||{};
     let ident=item.name||item.notes||"";
     if(!ident&&a.type==="batches")ident=money(item.kwd)+" د.ك";
@@ -1157,16 +1233,16 @@ function batchRefLabel(s){
 }
 
 function renderSalesReportBlock(){
-  const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort((a,b)=>b.date.localeCompare(a.date));
+  const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort(compareDesc);
   const totalEgp=list.reduce((a,s)=>a+num(s.egp),0),totalKwd=list.reduce((a,s)=>a+saleValue(s),0),totalProfit=list.reduce((a,s)=>a+saleProfit(s),0);
   const rows=list.map(s=>[esc(fmtDMY(s.date)),esc(clientLabel(s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,`<b>${money(saleValue(s))} د.ك</b>`,money(s.saleRate),esc(batchRefLabel(s)),`<span class="${saleProfit(s)>=0?'good':'bad'}">${money(saleProfit(s))} د.ك</span>`,esc(s.notes||"—"),rowActions("sales",s.id)]);
   const txt=`تقرير المبيعات والدفعات (${periodText()}):\n`+list.map((s,i)=>`${i+1}. ${clientLabel(s.clientId)} | ${egp(s.egp)} ج.م | ${money(saleValue(s))} د.ك | ${batchRefLabel(s)}`).join("\n");
-  const html=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(totalEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(totalKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي الربح</span><strong class="${totalProfit>=0?'good':'bad'}">${money(totalProfit)} د.ك</strong></div></div><div class="table-wrap">${table(["التاريخ","المستفيد والهاتف","القيمة (ج.م)","القيمة (د.ك)","سعر/1000","دفعات المشتريات","الربح","ملاحظات","إجراء"],rows,"لا توجد مبيعات في الفترة المحددة")}</div>`;
+  const html=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(totalEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(totalKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي الربح</span><strong class="${totalProfit>=0?'good':'bad'}">${money(totalProfit)} د.ك</strong></div></div><div class="tafkeet-strip" style="margin-bottom:8px"><b>تفقيط الإجمالي:</b> ${esc(tafkeetKwd(totalKwd))} &nbsp;|&nbsp; ${esc(tafkeetEgp(totalEgp))}</div><div class="table-wrap">${table(["التاريخ","المستفيد والهاتف","القيمة (ج.م)","القيمة (د.ك)","سعر/1000","دفعات المشتريات","الربح","ملاحظات","إجراء"],rows,"لا توجد مبيعات في الفترة المحددة")}</div>`;
   return{html,txt};
 }
 
 function renderBatchesReportBlock(){
-  const list=db.batches.filter(b=>inDateRange(b.date)).sort((a,b)=>b.date.localeCompare(a.date));
+  const list=db.batches.filter(b=>inDateRange(b.date)).sort(compareDesc);
   const sumBatchKwd=list.reduce((a,b)=>a+num(b.kwd),0);
   let sumSoldEgp=0,sumSoldKwd=0,sumRemEgp=0,sumProfitKwd=0;
   const rows=list.map(b=>{
@@ -1198,7 +1274,7 @@ function renderBatchesReportBlock(){
 }
 
 function renderClientSalesReportBlock(){
-  const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort((a,b)=>b.date.localeCompare(a.date));
+  const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort(compareDesc);
   const sumEgp=list.reduce((a,s)=>a+num(s.egp),0),sumKwd=list.reduce((a,s)=>a+saleValue(s),0),sumDue=list.reduce((a,s)=>a+due(s),0),sumPaid=Math.max(0,sumKwd-sumDue);
   const rows=list.map(s=>{const val=saleValue(s),rem=due(s),paidAmt=Math.max(0,val-rem);return[esc(fmtDMY(s.date)),esc(clientLabel(s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,`<b>${money(val)} د.ك</b>`,`<span class="good">${money(paidAmt)} د.ك</span>`,`<strong class="${rem>EPS?'bad':'good'}">${money(rem)} د.ك</strong>`,esc(batchRefLabel(s)),rowActions("sales",s.id)]});
   const title=filters.clientId?`تقرير مبيعات المستفيد (${clientLabel(filters.clientId)})`:`تقرير مبيعات المستفيدين (${periodText()})`;
@@ -1242,7 +1318,7 @@ function printReceipt(type,id){
   const totalPaid=s?collected(s.id):num(c.amount);
   const remaining=s?due(s):0;
   const slipNo=String(c.id).slice(-8).toUpperCase();
-  const html=`<div class="follow-summary"><div class="follow-stat"><span>رقم السند</span><strong>${esc(slipNo)}</strong></div><div class="follow-stat"><span>التاريخ</span><strong>${esc(fmtDMY(c.date))}</strong></div><div class="follow-stat"><span>المستفيد</span><strong>${esc(client?.name||"—")}</strong></div><div class="follow-stat"><span>الهاتف</span><strong>${esc(client?.phone||"—")}</strong></div></div><table><tr><th>البيان</th><th>القيمة</th></tr><tr><td>المبلغ المستلم</td><td><b>${money(c.amount)} د.ك</b></td></tr><tr><td>إجمالي قيمة الطلب</td><td>${money(totalVal)} د.ك</td></tr><tr><td>إجمالي المسدد</td><td>${money(totalPaid)} د.ك</td></tr><tr><td>المتبقي</td><td><b>${money(remaining)} د.ك</b></td></tr><tr><td>ملاحظات</td><td>${esc(c.notes||"—")}</td></tr></table>`;
+  const html=`<div class="follow-summary"><div class="follow-stat"><span>رقم السند</span><strong>${esc(slipNo)}</strong></div><div class="follow-stat"><span>التاريخ</span><strong>${esc(fmtDMY(c.date))}</strong></div><div class="follow-stat"><span>المستفيد</span><strong>${esc(client?.name||"—")}</strong></div><div class="follow-stat"><span>الهاتف</span><strong>${esc(client?.phone||"—")}</strong></div></div><table><tr><th>البيان</th><th>القيمة</th></tr><tr><td>المبلغ المستلم</td><td><b>${money(c.amount)} د.ك</b></td></tr><tr><td>تفقيط المبلغ</td><td>${esc(tafkeetKwd(c.amount))}</td></tr><tr><td>إجمالي قيمة الطلب</td><td>${money(totalVal)} د.ك</td></tr><tr><td>إجمالي المسدد</td><td>${money(totalPaid)} د.ك</td></tr><tr><td>المتبقي</td><td><b>${money(remaining)} د.ك</b></td></tr><tr><td>ملاحظات</td><td>${esc(c.notes||"—")}</td></tr></table>`;
   printReport("سند قبض - "+(client?.name||""),html,`<div><b>رقم السند:</b> ${esc(slipNo)}</div><div><b>التاريخ:</b> ${esc(fmtDMY(c.date))}</div>`);
 }
 
@@ -1275,11 +1351,11 @@ function resetForm(type,date){
   const t=date||todayStr();
   if(type==="batches"){setDMY("batchDate",t);applyBatchLockState(null);renderBatchCostHelper()}
   else if(type==="sales"){
-    saleRateManuallyEdited=false;
+    saleRateManuallyEdited=false;saleClientQuery="";
     setDMY("saleDate",t);setDMY("saleDueDate",addOneMonthYMD(t));
     if(db.prefs.lastBatchId)el("saleBatch").value=db.prefs.lastBatchId;
     applyDefaultSaleRateFromSelectedBatch(true);
-    renderSalePricingHelper();
+    renderSalePricingHelper();renderSaleClientLookup();
   }
   else if(type==="collections"){setDMY("collectionDate",t);renderCollectionDueHelper()}
   else if(type==="clients"){evaluateClientGuard()}
@@ -1352,26 +1428,16 @@ addHandler("saleForm",evaluateSaleGuard,(d)=>{
   if(dueDate<date)throw Error("تاريخ الاستحقاق قبل تاريخ الطلب");
   const egpAmt=num(d.egp),rate=num(d.saleRate);
   if(egpAmt<=0||rate<=0)throw Error("راجع المبلغ وسعر البيع");
-  const editId=editing.sales;
-  const plan=planSaleAllocations(d.batchId,egpAmt,editId);
+  const editId=editing.sales,plan=planSaleAllocations(d.batchId,egpAmt,editId);
   if(plan.shortfall>EPS)throw Error("المبلغ أكبر من إجمالي رصيد الدفعات المتاحة");
   const c=clientById(d.clientId);
   if(!c||c.status==="BLOCK")throw Error("المستفيد غير متاح");
   const newVal=egpAmt/1000*rate;
   if(editId&&newVal<collected(editId)-EPS)throw Error("قيمة الطلب الجديدة أقل من المحصّل");
-  const primaryBatchId=plan.allocations[0]?.batchId||d.batchId;
-  const bCostKwd=plan.totalCostKwd;
-  const bCostRate=egpAmt>0?(bCostKwd/egpAmt)*1000:0;
-  const prKwd=newVal-bCostKwd;
+  const primaryBatchId=plan.allocations[0]?.batchId||d.batchId,bCostKwd=plan.totalCostKwd,bCostRate=egpAmt>0?(bCostKwd/egpAmt)*1000:0;
   const finalNotes=mergeNotesWithAllocation(d.notes,plan.allocations);
-  db.prefs.lastBatchId=primaryBatchId;
-  db.prefs.lastSaleRate=String(rate);
-  const payload={
-    id:editId||uid(),date,dueDate,clientId:d.clientId,batchId:primaryBatchId,
-    allocations:plan.allocations,
-    egp:egpAmt,saleRate:rate,batchCostRate:bCostRate,batchCostKwd:bCostKwd,
-    saleTotalKwd:newVal,profitKwd:prKwd,terms:d.terms,method:d.method,payout:d.payout,notes:finalNotes
-  };
+  db.prefs.lastBatchId=primaryBatchId;db.prefs.lastSaleRate=String(rate);
+  const payload={id:editId||uid(),date,dueDate,clientId:d.clientId,batchId:primaryBatchId,allocations:plan.allocations,egp:egpAmt,saleRate:rate,batchCostRate:bCostRate,batchCostKwd:bCostKwd,saleTotalKwd:newVal,profitKwd:newVal-bCostKwd,terms:d.terms,method:d.method,payout:d.payout,notes:finalNotes};
   upsert(db.sales,editId,payload);
   if(editId)cancelEdit("sales");else resetForm("sales",date);
 });
@@ -1392,6 +1458,7 @@ document.querySelectorAll(`.dmy-group[data-dmy="batchDate"] input`).forEach(inp=
 document.querySelectorAll(`.dmy-group[data-dmy="saleDate"] input,.dmy-group[data-dmy="saleDueDate"] input`).forEach(inp=>inp.addEventListener("input",evaluateSaleGuard));
 document.querySelectorAll(`.dmy-group[data-dmy="collectionDate"] input`).forEach(inp=>inp.addEventListener("input",evaluateCollectionGuard));
 el("clientSearch").addEventListener("input",e=>{clientQuery=e.target.value;renderClients()});
+el("saleClientLookup").addEventListener("input",e=>{saleClientQuery=e.target.value;renderSaleClientLookup()});
 
 ["batches","sales","collections","clients"].forEach(t=>{const id=formConfig[t].cancelId;if(el(id))el(id).addEventListener("click",()=>cancelEdit(t))});
 ["batchKwd","batchEgp"].forEach(id=>el(id).addEventListener("input",renderBatchCostHelper));
