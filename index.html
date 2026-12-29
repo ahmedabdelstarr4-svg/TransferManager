@@ -177,7 +177,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
   <div class="hdr-top">
     <div>
       <h1>النظام المالي للتحويلات 💼</h1>
-      <p>مزامنة سحابية مباشرة • هامش افتراضي 5% • عرض بيانات المستفيد أثناء المعاملات</p>
+      <p>مزامنة سحابية مباشرة • هامش افتراضي 5% • استكمال تلقائي للدفعات في الملاحظات</p>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <div class="sync-pill syncing" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">جاري الاتصال...</span></div>
@@ -696,23 +696,100 @@ function avgCostRate(extraK=0,extraE=0,excludeId=null){
   const e=list.reduce((a,b)=>a+num(b.egp),0)+extraE;
   return e>0?(k/e)*1000:0;
 }
-const saleValue=s=>typeof s.saleTotalKwd==="number"?num(s.saleTotalKwd):num(s.egp)/1000*num(s.saleRate);
-const saleCost=s=>typeof s.batchCostKwd==="number"?num(s.batchCostKwd):num(s.egp)/1000*batchRate(db.batches.find(x=>x.id===s.batchId));
-const saleProfit=s=>typeof s.profitKwd==="number"?num(s.profitKwd):saleValue(s)-saleCost(s);
-const saleMargin=s=>{const v=saleValue(s);return v>0?(saleProfit(s)/v)*100:0};
-const saleDueDate=s=>s.dueDate||addOneMonthYMD(s.date);
-const collected=(id,ignoreColId=null)=>db.collections.filter(c=>c.saleId===id&&c.id!==ignoreColId).reduce((a,c)=>a+num(c.amount),0);
-const due=(s,ignoreColId=null)=>Math.max(0,saleValue(s)-collected(s.id,ignoreColId));
-const batchSoldEgp=(batchId,ignoreSaleId=null)=>db.sales.filter(s=>s.batchId===batchId&&s.id!==ignoreSaleId).reduce((a,s)=>a+num(s.egp),0);
+
+/* ====== منطق التوزيع التلقائي من الدفعات السابقة (FIFO + الدفعة المختارة) ====== */
+function saleSoldInBatch(batchId,ignoreSaleId=null){
+  let sum=0;
+  for(const s of db.sales){
+    if(s.id===ignoreSaleId)continue;
+    if(Array.isArray(s.allocations)&&s.allocations.length){
+      for(const al of s.allocations)if(al.batchId===batchId)sum+=num(al.egp);
+    }else if(s.batchId===batchId){
+      sum+=num(s.egp);
+    }
+  }
+  return sum;
+}
 function batchRemainingEgp(batchId,ignoreSaleId=null){
   const b=db.batches.find(x=>x.id===batchId);
-  return b?Math.max(0,num(b.egp)-batchSoldEgp(batchId,ignoreSaleId)):0;
+  return b?Math.max(0,num(b.egp)-saleSoldInBatch(batchId,ignoreSaleId)):0;
+}
+function totalRemainingBatchesEgp(ignoreSaleId=null){
+  return db.batches.reduce((a,b)=>a+batchRemainingEgp(b.id,ignoreSaleId),0);
 }
 function isBatchLocked(batchId){
   const b=db.batches.find(x=>x.id===batchId);
   if(!b)return false;
-  return batchRemainingEgp(batchId)<=EPS||batchSoldEgp(batchId)>0;
+  return batchRemainingEgp(batchId)<=EPS||saleSoldInBatch(batchId)>0;
 }
+
+/**
+ * يوزع مبلغ المعاملة (egpAmount) بدءًا من الدفعة المختارة (primaryBatchId)
+ * وإذا لم تكفِ، يستكمل من الدفعات الأقدم (السابقة في التاريخ/الترتيب) ذات الرصيد المتبقي.
+ */
+function planSaleAllocations(primaryBatchId,egpAmount,ignoreSaleId=null){
+  const needed=Math.max(0,num(egpAmount));
+  if(needed<=0)return{allocations:[],shortfall:0,totalCostKwd:0,usedFallback:false};
+
+  const ordered=[...db.batches].sort((a,b)=>{
+    const dCmp=String(a.date||"").localeCompare(String(b.date||""));
+    if(dCmp!==0)return dCmp;
+    return db.batches.indexOf(a)-db.batches.indexOf(b);
+  });
+
+  const primary=ordered.find(b=>b.id===primaryBatchId);
+  const candidates=primary?[primary,...ordered.filter(b=>b.id!==primaryBatchId)]:ordered;
+
+  let remNeeded=needed;
+  const allocations=[];
+  for(const b of candidates){
+    if(remNeeded<=EPS)break;
+    const avail=batchRemainingEgp(b.id,ignoreSaleId);
+    if(avail<=EPS)continue;
+    const take=Math.min(avail,remNeeded);
+    const rate=batchRate(b);
+    const costKwd=(take/1000)*rate;
+    allocations.push({batchId:b.id,batchDate:b.date,egp:take,costRate:rate,costKwd});
+    remNeeded-=take;
+  }
+
+  const shortfall=remNeeded>EPS?remNeeded:0;
+  const totalCostKwd=allocations.reduce((a,x)=>a+num(x.costKwd),0);
+  const usedFallback=allocations.some(x=>x.batchId!==primaryBatchId);
+  return{allocations,shortfall,totalCostKwd,usedFallback};
+}
+
+function buildAutoAllocationNote(allocations){
+  if(!Array.isArray(allocations)||allocations.length<=1)return"";
+  const parts=allocations.map(al=>{
+    const b=db.batches.find(x=>x.id===al.batchId);
+    const d=fmtDMY(b?.date||al.batchDate);
+    return `${egp(al.egp)} ج.م من دفعة ${d}`;
+  });
+  return `توزيع الدفعات: ${parts.join(" + ")}`;
+}
+
+function mergeNotesWithAllocation(userNotes,allocations){
+  const clean=String(userNotes||"").replace(/\s*\|\s*توزيع الدفعات:.*$/,"").replace(/^توزيع الدفعات:.*$/,"").trim();
+  const autoNote=buildAutoAllocationNote(allocations);
+  if(!autoNote)return clean;
+  return clean?`${clean} | ${autoNote}`:autoNote;
+}
+
+const saleValue=s=>typeof s.saleTotalKwd==="number"?num(s.saleTotalKwd):num(s.egp)/1000*num(s.saleRate);
+function saleCost(s){
+  if(Array.isArray(s.allocations)&&s.allocations.length){
+    return s.allocations.reduce((a,x)=>a+num(x.costKwd),0);
+  }
+  if(typeof s.batchCostKwd==="number")return num(s.batchCostKwd);
+  return num(s.egp)/1000*batchRate(db.batches.find(x=>x.id===s.batchId));
+}
+const saleProfit=s=>saleValue(s)-saleCost(s);
+const saleMargin=s=>{const v=saleValue(s);return v>0?(saleProfit(s)/v)*100:0};
+const saleDueDate=s=>s.dueDate||addOneMonthYMD(s.date);
+const collected=(id,ignoreColId=null)=>db.collections.filter(c=>c.saleId===id&&c.id!==ignoreColId).reduce((a,c)=>a+num(c.amount),0);
+const due=(s,ignoreColId=null)=>Math.max(0,saleValue(s)-collected(s.id,ignoreColId));
+const batchSoldEgp=(batchId,ignoreSaleId=null)=>saleSoldInBatch(batchId,ignoreSaleId);
 const clientTotalDue=id=>db.sales.filter(s=>s.clientId===id).reduce((a,s)=>a+due(s),0);
 
 function renderClientPreview(boxId,clientId,extraText=""){
@@ -740,7 +817,8 @@ function openEntryModal(type,editId=null){
       saleRateManuallyEdited=true;
       renderSelects(item.clientId,item.batchId);setDMY("saleDate",item.date);setDMY("saleDueDate",saleDueDate(item));
       el("saleClient").value=item.clientId;el("saleBatch").value=item.batchId;el("saleEgp").value=item.egp;el("saleRate").value=item.saleRate;
-      el("saleTerms").value=item.terms||"cash";el("saleMethod").value=item.method||"كاش";el("salePayout").value=item.payout||"";el("saleNotes").value=item.notes||"";
+      el("saleTerms").value=item.terms||"cash";el("saleMethod").value=item.method||"كاش";el("salePayout").value=item.payout||"";
+      el("saleNotes").value=String(item.notes||"").replace(/\s*\|\s*توزيع الدفعات:.*$/,"").trim();
       renderSalePricingHelper();
     }else if(type==="collections"){
       renderSelects(null,null,item.saleId);setDMY("collectionDate",item.date);el("collectionSale").value=item.saleId;el("collectionAmount").value=item.amount;
@@ -782,12 +860,12 @@ function renderGuard(boxId,errors,warnings){
   const box=el(boxId);if(!box)return;
   box.className="guard-box";
   if(errors.length){box.classList.add("has-err");box.innerHTML=`<strong>⛔ أخطاء تمنع الحفظ:</strong><ul>${errors.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;return}
-  if(warnings.length){box.classList.add("has-warn");box.innerHTML=`<strong>⚠️ تحذيرات مراجعة (تأكيد مطلوب للحفظ):</strong><ul>${warnings.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;return}
+  if(warnings.length){box.classList.add("has-warn");box.innerHTML=`<strong>⚠️ تنبيهات مراجعة:</strong><ul>${warnings.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;return}
   box.innerHTML="";
 }
 function checkGuardSubmit(type,sig,errors,warnings){
   if(errors.length){showToast(errors[0]);return false}
-  if(warnings.length&&guardConfirmed[type]!==sig){guardConfirmed[type]=sig;showToast("يوجد تحذير — راجع التنبيه واضغط حفظ مرة أخرى للتأكيد");return false}
+  if(warnings.length&&guardConfirmed[type]!==sig){guardConfirmed[type]=sig;showToast("يوجد تنبيه — راجع الملاحظات واضغط حفظ مرة أخرى للتأكيد");return false}
   guardConfirmed[type]="";return true;
 }
 
@@ -819,16 +897,22 @@ function evaluateSaleGuard(){
   if(dueDt.ok&&dt.ok&&dueDt.iso<dt.iso)errors.push("تاريخ الاستحقاق قبل تاريخ الطلب");
   const c=clientById(clientId);
   if(c&&c.status==="BLOCK"){errors.push("هذا المستفيد محظور (BLOCK)");setFieldState("saleClient","err")}
-  const b=db.batches.find(x=>x.id===batchId);
-  if(b&&egpAmt>0){
-    const rem=batchRemainingEgp(b.id,editing.sales);
-    if(egpAmt>rem+EPS){errors.push(`المبلغ يتجاوز رصيد الدفعة المتبقي (${egp(rem)} ج.م)`);setFieldState("saleEgp","err")}
-  }
-  if(b&&egpAmt>0&&rate>0){
-    const bRate=batchRate(b);
-    if(rate<bRate){warnings.push(`سعر البيع (${money(rate)}) أقل من تكلفة الدفعة (${money(bRate)}) — بيع بخسارة`);setFieldState("saleRate","warn")}
-    const val=egpAmt/1000*rate;
-    if(editing.sales&&val<collected(editing.sales)-EPS){errors.push("قيمة الطلب الجديدة أقل من المبالغ المحصلة سابقًا");setFieldState("saleEgp","err")}
+  if(egpAmt>0){
+    const plan=planSaleAllocations(batchId,egpAmt,editing.sales);
+    if(plan.shortfall>EPS){
+      const totalAvail=totalRemainingBatchesEgp(editing.sales);
+      errors.push(`المبلغ يتجاوز إجمالي أرصدة الدفعات المتاحة (${egp(totalAvail)} ج.م)`);
+      setFieldState("saleEgp","err");
+    }else if(plan.usedFallback){
+      warnings.push(`رصيد الدفعة المختارة غير كافٍ — سيتم الاستكمال تلقائيًا وتسجيله في الملاحظات (${buildAutoAllocationNote(plan.allocations)})`);
+      setFieldState("saleEgp","warn");
+    }
+    if(rate>0){
+      const avgRate=egpAmt>0?(plan.totalCostKwd/egpAmt)*1000:0;
+      if(avgRate>0&&rate<avgRate){warnings.push(`سعر البيع (${money(rate)}) أقل من متوسط تكلفة التوزيع (${money(avgRate)}) — بيع بخسارة`);setFieldState("saleRate","warn")}
+      const val=egpAmt/1000*rate;
+      if(editing.sales&&val<collected(editing.sales)-EPS){errors.push("قيمة الطلب الجديدة أقل من المبالغ المحصلة سابقًا");setFieldState("saleEgp","err")}
+    }
   }
   if(clientId&&egpAmt>0&&dt.ok&&!editing.sales){
     const dup=db.sales.find(s=>s.clientId===clientId&&s.date===dt.iso&&Math.abs(num(s.egp)-egpAmt)<0.01);
@@ -908,20 +992,18 @@ function applyDefaultSaleRateFromSelectedBatch(force=false){
 function renderSalePricingHelper(){
   const clientId=el("saleClient").value;
   renderClientPreview("saleClientPreview",clientId);
-  const b=db.batches.find(x=>x.id===el("saleBatch").value);
-  const bRate=b?batchRate(b):0;
+  const batchId=el("saleBatch").value;
+  const b=db.batches.find(x=>x.id===batchId);
   const remEgp=b?batchRemainingEgp(b.id,editing.sales):0;
   const egpAmt=num(el("saleEgp").value),rate=num(el("saleRate").value);
-  const afterRem=remEgp-egpAmt;
-  const estVal=egpAmt/1000*rate,estCost=egpAmt/1000*bRate,estProfit=estVal-estCost;
+  const plan=egpAmt>0?planSaleAllocations(batchId,egpAmt,editing.sales):{allocations:[],shortfall:0,totalCostKwd:0,usedFallback:false};
+  const estVal=egpAmt/1000*rate,estCost=plan.totalCostKwd,estProfit=estVal-estCost;
   const margin=estVal>0?(estProfit/estVal)*100:0;
   const hasVals=egpAmt>0&&rate>0;
-  const remAfterText=!b?"—":afterRem<0?`تجاوز (${egp(Math.abs(afterRem))} ج.م)`:egp(afterRem)+" ج.م";
-  const remAfterCls=!b?"":afterRem<0?"bad":"good";
+  const allocText=egpAmt<=0?"—":plan.shortfall>EPS?`عجز ${egp(plan.shortfall)} ج.م`:plan.usedFallback?buildAutoAllocationNote(plan.allocations):"من الدفعة المختارة فقط";
   el("salePricingHelper").innerHTML=liveBox([
-    ["تكلفة الدفعة / 1000",b?money(bRate)+" د.ك":"—"],
-    ["المتبقي الحالي في الدفعة",b?egp(remEgp)+" ج.م":"—",b?(remEgp>0?"good":"bad"):""],
-    ["المتبقي بعد الطلب",remAfterText,remAfterCls],
+    ["المتبقي في الدفعة المختارة",b?egp(remEgp)+" ج.م":"—",b?(remEgp>0?"good":"bad"):""],
+    ["توزيع التغطية",allocText,plan.shortfall>EPS?"bad":plan.usedFallback?"":"good"],
     ["تكلفة / بيع",hasVals?money(estCost)+" / "+money(estVal)+" د.ك":"—"],
     ["الربح والهامش",hasVals?money(estProfit)+" د.ك ("+margin.toFixed(1)+"%)":"—",hasVals?(estProfit>=0?"good":"bad"):""]
   ]);
@@ -1012,11 +1094,11 @@ function renderBatches(){
 
 function renderSales(){
   const now=todayStr();
-  el("salesTable").innerHTML=table(["التاريخ","الاستحقاق","المستفيد والهاتف","المبلغ ج.م","البيع/1000","البيع د.ك","ربح البيعة","المتبقي د.ك","النوع","إجراء"],db.sales.map(s=>{
+  el("salesTable").innerHTML=table(["التاريخ","الاستحقاق","المستفيد والهاتف","المبلغ ج.م","البيع/1000","البيع د.ك","ربح البيعة","المتبقي د.ك","النوع","ملاحظات","إجراء"],db.sales.map(s=>{
     const pr=saleProfit(s),mg=saleMargin(s),rem=due(s),dDate=saleDueDate(s);
     const overdueDays=rem>EPS&&dDate<now?daysBetweenYMD(dDate,now):0;
     const dueCell=overdueDays>0?`<span class="bad">${esc(fmtDMY(dDate))} (${overdueDays}ي)</span>`:esc(fmtDMY(dDate));
-    return [esc(fmtDMY(s.date)),dueCell,esc(clientLabel(s.clientId)),egp(s.egp),money(s.saleRate),money(saleValue(s)),`<span class="${pr>=0?'good':'bad'}">${money(pr)} (${mg.toFixed(1)}%)</span>`,money(rem),s.terms==="deferred"?"آجل":"نقدي",rowActions("sales",s.id)];
+    return [esc(fmtDMY(s.date)),dueCell,esc(clientLabel(s.clientId)),egp(s.egp),money(s.saleRate),money(saleValue(s)),`<span class="${pr>=0?'good':'bad'}">${money(pr)} (${mg.toFixed(1)}%)</span>`,money(rem),s.terms==="deferred"?"آجل":"نقدي",esc(s.notes||"—"),rowActions("sales",s.id)];
   }));
 }
 
@@ -1039,7 +1121,7 @@ function renderClients(){
 }
 
 function isItemLinked(type,id){
-  if(type==="batches")return db.sales.some(s=>s.batchId===id);
+  if(type==="batches")return db.sales.some(s=>s.batchId===id||(Array.isArray(s.allocations)&&s.allocations.some(a=>a.batchId===id)));
   if(type==="sales")return db.collections.some(c=>c.saleId===id);
   if(type==="clients")return db.sales.some(s=>s.clientId===id);
   return false;
@@ -1066,14 +1148,20 @@ const scopeLabel=sc=>({sales_report:"تقرير المبيعات والدفعا�
 function inDateRange(d){if(!d)return false;if(filters.from&&d<filters.from)return false;if(filters.to&&d>filters.to)return false;return true}
 function periodText(){if(filters.from&&filters.to)return`من ${fmtDMY(filters.from)} إلى ${fmtDMY(filters.to)}`;if(filters.from)return`من ${fmtDMY(filters.from)}`;if(filters.to)return`حتى ${fmtDMY(filters.to)}`;return"كامل الفترة"}
 const clientDisplayText=()=>filters.clientId?"مستفيد: "+clientLabel(filters.clientId):"كل المستفيدين";
-function batchRefLabel(batchId){const b=db.batches.find(x=>x.id===batchId);return b?`دفعة ${fmtDMY(b.date)} (${money(batchRate(b))} / 1000)`:"دفعة غير محددة"}
+function batchRefLabel(s){
+  if(Array.isArray(s.allocations)&&s.allocations.length>1){
+    return s.allocations.map(a=>{const b=db.batches.find(x=>x.id===a.batchId);return `${egp(a.egp)} (${fmtDMY(b?.date||a.batchDate)})`}).join(" + ");
+  }
+  const b=db.batches.find(x=>x.id===s.batchId);
+  return b?`دفعة ${fmtDMY(b.date)} (${money(batchRate(b))} / 1000)`:"دفعة غير محددة";
+}
 
 function renderSalesReportBlock(){
   const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort((a,b)=>b.date.localeCompare(a.date));
   const totalEgp=list.reduce((a,s)=>a+num(s.egp),0),totalKwd=list.reduce((a,s)=>a+saleValue(s),0),totalProfit=list.reduce((a,s)=>a+saleProfit(s),0);
-  const rows=list.map(s=>[esc(fmtDMY(s.date)),esc(clientLabel(s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,`<b>${money(saleValue(s))} د.ك</b>`,money(s.saleRate),esc(batchRefLabel(s.batchId)),`<span class="${saleProfit(s)>=0?'good':'bad'}">${money(saleProfit(s))} د.ك</span>`,rowActions("sales",s.id)]);
-  const txt=`تقرير المبيعات والدفعات (${periodText()}):\n`+list.map((s,i)=>`${i+1}. ${clientLabel(s.clientId)} | ${egp(s.egp)} ج.م | ${money(saleValue(s))} د.ك | ${batchRefLabel(s.batchId)}`).join("\n");
-  const html=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(totalEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(totalKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي الربح</span><strong class="${totalProfit>=0?'good':'bad'}">${money(totalProfit)} د.ك</strong></div></div><div class="table-wrap">${table(["التاريخ","المستفيد والهاتف","القيمة (ج.م)","القيمة (د.ك)","سعر/1000","دفعة المشتريات","الربح","إجراء"],rows,"لا توجد مبيعات في الفترة المحددة")}</div>`;
+  const rows=list.map(s=>[esc(fmtDMY(s.date)),esc(clientLabel(s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,`<b>${money(saleValue(s))} د.ك</b>`,money(s.saleRate),esc(batchRefLabel(s)),`<span class="${saleProfit(s)>=0?'good':'bad'}">${money(saleProfit(s))} د.ك</span>`,esc(s.notes||"—"),rowActions("sales",s.id)]);
+  const txt=`تقرير المبيعات والدفعات (${periodText()}):\n`+list.map((s,i)=>`${i+1}. ${clientLabel(s.clientId)} | ${egp(s.egp)} ج.م | ${money(saleValue(s))} د.ك | ${batchRefLabel(s)}`).join("\n");
+  const html=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(totalEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(totalKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي الربح</span><strong class="${totalProfit>=0?'good':'bad'}">${money(totalProfit)} د.ك</strong></div></div><div class="table-wrap">${table(["التاريخ","المستفيد والهاتف","القيمة (ج.م)","القيمة (د.ك)","سعر/1000","دفعات المشتريات","الربح","ملاحظات","إجراء"],rows,"لا توجد مبيعات في الفترة المحددة")}</div>`;
   return{html,txt};
 }
 
@@ -1082,13 +1170,29 @@ function renderBatchesReportBlock(){
   const sumBatchKwd=list.reduce((a,b)=>a+num(b.kwd),0);
   let sumSoldEgp=0,sumSoldKwd=0,sumRemEgp=0,sumProfitKwd=0;
   const rows=list.map(b=>{
-    const bSales=db.sales.filter(s=>s.batchId===b.id),soldEgp=bSales.reduce((a,s)=>a+num(s.egp),0),soldKwd=bSales.reduce((a,s)=>a+saleValue(s),0),profitKwd=bSales.reduce((a,s)=>a+saleProfit(s),0),remEgp=Math.max(0,num(b.egp)-soldEgp),marginPct=soldKwd>0?(profitKwd/soldKwd)*100:0;
+    const soldEgp=saleSoldInBatch(b.id);
+    let soldKwd=0,profitKwd=0;
+    for(const s of db.sales){
+      if(Array.isArray(s.allocations)&&s.allocations.length){
+        const al=s.allocations.find(x=>x.batchId===b.id);
+        if(al){
+          const share=num(s.egp)>0?num(al.egp)/num(s.egp):0;
+          const valShare=saleValue(s)*share;
+          soldKwd+=valShare;
+          profitKwd+=(valShare-num(al.costKwd));
+        }
+      }else if(s.batchId===b.id){
+        soldKwd+=saleValue(s);
+        profitKwd+=saleProfit(s);
+      }
+    }
+    const remEgp=Math.max(0,num(b.egp)-soldEgp),marginPct=soldKwd>0?(profitKwd/soldKwd)*100:0;
     sumSoldEgp+=soldEgp;sumSoldKwd+=soldKwd;sumRemEgp+=remEgp;sumProfitKwd+=profitKwd;
     const pctBadge=soldKwd>0?`<span class="badge ${marginPct>=0?'badge-good':'badge-bad'}">${marginPct.toFixed(1)}%</span>`:'<span class="badge">0.0%</span>';
     return[esc(fmtDMY(b.date)),money(b.kwd)+" د.ك / "+egp(b.egp)+" ج.م",`<b>${egp(soldEgp)} ج.م</b>`,`<b>${money(soldKwd)} د.ك</b>`,egp(remEgp)+" ج.م",`<span class="${profitKwd>=0?'good':'bad'}">${money(profitKwd)} د.ك</span>`,pctBadge,rowActions("batches",b.id,"",isBatchLocked(b.id))];
   });
   const overallPct=sumSoldKwd>0?(sumProfitKwd/sumSoldKwd)*100:0;
-  const txt=`تقرير المشتريات والأرباح (${periodText()}):\n`+list.map((b,i)=>{const bSales=db.sales.filter(s=>s.batchId===b.id),sEgp=bSales.reduce((a,s)=>a+num(s.egp),0),sKwd=bSales.reduce((a,s)=>a+saleValue(s),0),pKwd=bSales.reduce((a,s)=>a+saleProfit(s),0),pct=sKwd>0?((pKwd/sKwd)*100).toFixed(1):"0.0";return`${i+1}. دفعة ${fmtDMY(b.date)} | مباع: ${egp(sEgp)} ج.م (${money(sKwd)} د.ك) | الربح: ${money(pKwd)} د.ك | النسبة: ${pct}%`}).join("\n");
+  const txt=`تقرير المشتريات والأرباح (${periodText()}):\n`+list.map((b,i)=>{const sEgp=saleSoldInBatch(b.id);return`${i+1}. دفعة ${fmtDMY(b.date)} | مباع: ${egp(sEgp)} ج.م | متبقي: ${egp(Math.max(0,num(b.egp)-sEgp))} ج.م`}).join("\n");
   const html=`<div class="follow-summary"><div class="follow-stat"><span>إجمالي المشتريات</span><strong>${money(sumBatchKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المباع (ج.م)</span><strong>${egp(sumSoldEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي قيمة البيع</span><strong>${money(sumSoldKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المتبقي (ج.م)</span><strong>${egp(sumRemEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الربح ونسبته</span><strong class="${sumProfitKwd>=0?'good':'bad'}">${money(sumProfitKwd)} د.ك (${overallPct.toFixed(1)}%)</strong></div></div><div class="table-wrap">${table(["تاريخ الدفعة","أصل الدفعة","المباع (ج.م)","قيمة البيع (د.ك)","المتبقي (ج.م)","قيمة الربح","نسبة الربح","إجراء"],rows,"لا توجد دفعات مشتريات في الفترة المحددة")}</div>`;
   return{html,txt};
 }
@@ -1096,10 +1200,10 @@ function renderBatchesReportBlock(){
 function renderClientSalesReportBlock(){
   const list=db.sales.filter(s=>inDateRange(s.date)&&(!filters.clientId||s.clientId===filters.clientId)).sort((a,b)=>b.date.localeCompare(a.date));
   const sumEgp=list.reduce((a,s)=>a+num(s.egp),0),sumKwd=list.reduce((a,s)=>a+saleValue(s),0),sumDue=list.reduce((a,s)=>a+due(s),0),sumPaid=Math.max(0,sumKwd-sumDue);
-  const rows=list.map(s=>{const val=saleValue(s),rem=due(s),paidAmt=Math.max(0,val-rem);return[esc(fmtDMY(s.date)),esc(clientLabel(s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,`<b>${money(val)} د.ك</b>`,`<span class="good">${money(paidAmt)} د.ك</span>`,`<strong class="${rem>EPS?'bad':'good'}">${money(rem)} د.ك</strong>`,esc(batchRefLabel(s.batchId)),rowActions("sales",s.id)]});
+  const rows=list.map(s=>{const val=saleValue(s),rem=due(s),paidAmt=Math.max(0,val-rem);return[esc(fmtDMY(s.date)),esc(clientLabel(s.clientId)),`<b>${egp(s.egp)} ج.م</b>`,`<b>${money(val)} د.ك</b>`,`<span class="good">${money(paidAmt)} د.ك</span>`,`<strong class="${rem>EPS?'bad':'good'}">${money(rem)} د.ك</strong>`,esc(batchRefLabel(s)),rowActions("sales",s.id)]});
   const title=filters.clientId?`تقرير مبيعات المستفيد (${clientLabel(filters.clientId)})`:`تقرير مبيعات المستفيدين (${periodText()})`;
-  const txt=`${title}:\n`+list.map((s,i)=>`${i+1}. ${clientLabel(s.clientId)} | ${egp(s.egp)} ج.م | البيع: ${money(saleValue(s))} د.ك | المتبقي: ${money(due(s))} د.ك | ${batchRefLabel(s.batchId)}`).join("\n");
-  const html=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(sumEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(sumKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المحصّل</span><strong class="good">${money(sumPaid)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المتبقي</span><strong class="${sumDue>EPS?'bad':'good'}">${money(sumDue)} د.ك</strong></div></div><div class="table-wrap">${table(["التاريخ","المستفيد والهاتف","القيمة (ج.م)","القيمة (د.ك)","المحصّل","المتبقي","دفعة المشتريات","إجراء"],rows,"لا توجد مبيعات للمستفيد في الفترة المحددة")}</div>`;
+  const txt=`${title}:\n`+list.map((s,i)=>`${i+1}. ${clientLabel(s.clientId)} | ${egp(s.egp)} ج.م | البيع: ${money(saleValue(s))} د.ك | المتبقي: ${money(due(s))} د.ك | ${batchRefLabel(s)}`).join("\n");
+  const html=`<div class="follow-summary"><div class="follow-stat"><span>عدد الطلبات</span><strong>${list.length}</strong></div><div class="follow-stat"><span>إجمالي المصري</span><strong>${egp(sumEgp)} ج.م</strong></div><div class="follow-stat"><span>إجمالي الكويتي</span><strong>${money(sumKwd)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المحصّل</span><strong class="good">${money(sumPaid)} د.ك</strong></div><div class="follow-stat"><span>إجمالي المتبقي</span><strong class="${sumDue>EPS?'bad':'good'}">${money(sumDue)} د.ك</strong></div></div><div class="table-wrap">${table(["التاريخ","المستفيد والهاتف","القيمة (ج.م)","القيمة (د.ك)","المحصّل","المتبقي","دفعات المشتريات","إجراء"],rows,"لا توجد مبيعات للمستفيد في الفترة المحددة")}</div>`;
   return{html,txt,title};
 }
 
@@ -1243,7 +1347,34 @@ el("forceSyncBtn").addEventListener("click",()=>pullFromCloud(true));
 
 addHandler("clientForm",evaluateClientGuard,(d)=>{const editId=editing.clients,rec=createClientRecord(d.name,d.phone,d.notes,editId);if(editId){const idx=db.clients.findIndex(x=>x.id===editId);if(idx>-1)db.clients[idx]={...db.clients[idx],...rec,updatedAt:Date.now()};cancelEdit("clients")}else{db.clients.push(rec);resetForm("clients")}});
 addHandler("batchForm",evaluateBatchGuard,(d)=>{const editId=editing.batches;if(editId&&isBatchLocked(editId))throw Error("هذه الدفعة مقفولة ولا يمكن تعديلها");const date=readDMY("batchDate");if(num(d.kwd)<=0||num(d.egp)<=0)throw Error("راجع المبالغ المدخلة");const payload={id:editId||uid(),date,kwd:num(d.kwd),egp:num(d.egp),notes:d.notes};upsert(db.batches,editId,payload);if(editId)cancelEdit("batches");else resetForm("batches",date)});
-addHandler("saleForm",evaluateSaleGuard,(d)=>{const date=readDMY("saleDate"),dueDate=readDMY("saleDueDate",false)||addOneMonthYMD(date);if(dueDate<date)throw Error("تاريخ الاستحقاق قبل تاريخ الطلب");const b=db.batches.find(x=>x.id===d.batchId);if(!b)throw Error("اختر دفعة صحيحة");if(num(d.egp)<=0||num(d.saleRate)<=0)throw Error("راجع المبلغ وسعر البيع");const editId=editing.sales,remBatch=batchRemainingEgp(b.id,editId);if(num(d.egp)>remBatch+EPS)throw Error("المبلغ أكبر من رصيد الدفعة المتبقي");const c=clientById(d.clientId);if(!c||c.status==="BLOCK")throw Error("المستفيد غير متاح");const bCostRate=batchRate(b),bCostKwd=num(d.egp)/1000*bCostRate,newVal=num(d.egp)/1000*num(d.saleRate),prKwd=newVal-bCostKwd;if(editId&&newVal<collected(editId)-EPS)throw Error("قيمة الطلب الجديدة أقل من المحصّل");db.prefs.lastBatchId=d.batchId;db.prefs.lastSaleRate=String(d.saleRate);const payload={id:editId||uid(),date,dueDate,clientId:d.clientId,batchId:d.batchId,egp:num(d.egp),saleRate:num(d.saleRate),batchCostRate:bCostRate,batchCostKwd:bCostKwd,saleTotalKwd:newVal,profitKwd:prKwd,terms:d.terms,method:d.method,payout:d.payout,notes:d.notes};upsert(db.sales,editId,payload);if(editId)cancelEdit("sales");else resetForm("sales",date)});
+addHandler("saleForm",evaluateSaleGuard,(d)=>{
+  const date=readDMY("saleDate"),dueDate=readDMY("saleDueDate",false)||addOneMonthYMD(date);
+  if(dueDate<date)throw Error("تاريخ الاستحقاق قبل تاريخ الطلب");
+  const egpAmt=num(d.egp),rate=num(d.saleRate);
+  if(egpAmt<=0||rate<=0)throw Error("راجع المبلغ وسعر البيع");
+  const editId=editing.sales;
+  const plan=planSaleAllocations(d.batchId,egpAmt,editId);
+  if(plan.shortfall>EPS)throw Error("المبلغ أكبر من إجمالي رصيد الدفعات المتاحة");
+  const c=clientById(d.clientId);
+  if(!c||c.status==="BLOCK")throw Error("المستفيد غير متاح");
+  const newVal=egpAmt/1000*rate;
+  if(editId&&newVal<collected(editId)-EPS)throw Error("قيمة الطلب الجديدة أقل من المحصّل");
+  const primaryBatchId=plan.allocations[0]?.batchId||d.batchId;
+  const bCostKwd=plan.totalCostKwd;
+  const bCostRate=egpAmt>0?(bCostKwd/egpAmt)*1000:0;
+  const prKwd=newVal-bCostKwd;
+  const finalNotes=mergeNotesWithAllocation(d.notes,plan.allocations);
+  db.prefs.lastBatchId=primaryBatchId;
+  db.prefs.lastSaleRate=String(rate);
+  const payload={
+    id:editId||uid(),date,dueDate,clientId:d.clientId,batchId:primaryBatchId,
+    allocations:plan.allocations,
+    egp:egpAmt,saleRate:rate,batchCostRate:bCostRate,batchCostKwd:bCostKwd,
+    saleTotalKwd:newVal,profitKwd:prKwd,terms:d.terms,method:d.method,payout:d.payout,notes:finalNotes
+  };
+  upsert(db.sales,editId,payload);
+  if(editId)cancelEdit("sales");else resetForm("sales",date);
+});
 addHandler("collectionForm",evaluateCollectionGuard,(d)=>{const date=readDMY("collectionDate"),s=db.sales.find(x=>x.id===d.saleId);if(!s)throw Error("اختر طلبًا صحيحًا");const editId=editing.collections,maxDue=due(s,editId);if(num(d.amount)<=0||num(d.amount)>maxDue+EPS)throw Error("قيمة التحصيل غير صحيحة أو أكبر من المتبقي");const payload={id:editId||uid(),date,saleId:d.saleId,amount:num(d.amount),notes:d.notes};upsert(db.collections,editId,payload);if(editId)cancelEdit("collections");else resetForm("collections",date)});
 
 el("shareUnifiedBtn").addEventListener("click",()=>{const o=composeUnifiedOutput();shareFullText(o.reportTitle,o.fullText)});
